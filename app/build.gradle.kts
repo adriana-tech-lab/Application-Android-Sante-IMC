@@ -3,13 +3,13 @@ plugins {
 }
 
 android {
-    namespace = "com.example.santaimc"
+    namespace = "com.example.santeimc"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "com.example.santaimc"
+        applicationId = "com.example.santeimc"
         minSdk = 24
         targetSdk = 37
         versionCode = 1

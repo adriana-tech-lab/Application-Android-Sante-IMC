@@ -1,4 +1,4 @@
-package com.example.santaimc;
+package com.example.santeimc;
 
 import org.junit.Test;
 
