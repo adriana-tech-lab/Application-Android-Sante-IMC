@@ -29,7 +29,7 @@ public final class PersonAgeValidator {
 
         // Verification de l'age maximum
         if (years > AppConstants.MAX_AGE_YEARS) {
-            return "L'âge ne peut pas dépasser 130 ans.";
+            return "Âge maximal autorisé : 200 ans.";
         }
 
         return null;

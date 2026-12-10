@@ -14,6 +14,7 @@ public class PersonAgeValidatorTest {
         assertNull(PersonAgeValidator.validateYears("0"));
         assertNull(PersonAgeValidator.validateYears("18"));
         assertNull(PersonAgeValidator.validateYears("130"));
+        assertNull(PersonAgeValidator.validateYears("200"));
     }
 
     @Test
@@ -22,7 +23,7 @@ public class PersonAgeValidatorTest {
         // Verification des ages invalides
         assertNotNull(PersonAgeValidator.validateYears(""));
         assertNotNull(PersonAgeValidator.validateYears("-1"));
-        assertNotNull(PersonAgeValidator.validateYears("131"));
+        assertNotNull(PersonAgeValidator.validateYears("201"));
         assertNotNull(PersonAgeValidator.validateYears("abc"));
         assertNotNull(PersonAgeValidator.validateYears("18.5"));
     }

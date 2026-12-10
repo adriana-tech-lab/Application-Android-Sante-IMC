@@ -15,7 +15,7 @@ public final class AppConstants {
 
     // Limites techniques pour l'age
     public static final int MIN_AGE_YEARS = 0;
-    public static final int MAX_AGE_YEARS = 130;
+    public static final int MAX_AGE_YEARS = 200;
 
     // Nombre de decimales pour l'affichage de l'IMC
     public static final int IMC_DECIMAL_PLACES = 1;

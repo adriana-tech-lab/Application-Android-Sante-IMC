@@ -44,6 +44,6 @@ public class PersonAgeTest {
     public void fromYearsShouldRejectAgeAboveLimit() {
 
         // Verification de la limite d'age
-        PersonAge.fromYears(131);
+        PersonAge.fromYears(201);
     }
 }

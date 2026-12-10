@@ -8,82 +8,43 @@ public final class ImcInputValidator {
     }
 
     public static String validateWeight(String input) {
-
-        // Verification du champ obligatoire
-        if (input == null || input.trim().isEmpty()) {
-            return "Ce champ est obligatoire. Veuillez saisir votre poids en kg.";
+        if (input == null || !input.trim().matches("[0-9]{3},[0-9]{2}")) {
+            return "Saisissez le poids au format 000,00 (ex. : 65,50 kg).";
         }
 
-        // Conversion de la saisie en nombre decimal
         Double weight = parseDecimal(input);
-
-        // Verification du format numerique
-        if (weight == null) {
-            return "Veuillez saisir un nombre valide pour votre poids (ex. : 70,5).";
+        if (weight == null || weight < AppConstants.MIN_WEIGHT_KG) {
+            return "Le poids minimum autorisé est de 0,10 kg.";
         }
-
-        // Verification du poids minimum
-        if (weight < AppConstants.MIN_WEIGHT_KG) {
-            return "Veuillez saisir un poids compris entre 0,1 et 1 000 kg.";
+        if (weight > 999.99) {
+            return "Le poids maximum autorisé est de 999,99 kg.";
         }
-
-        // Verification du poids maximum
-        if (weight > AppConstants.MAX_WEIGHT_KG) {
-            return "La valeur saisie dépasse la limite autorisée de 1 000 kg.";
-        }
-
         return null;
     }
 
     public static String validateHeight(String input) {
-
-        // Verification du champ obligatoire
-        if (input == null || input.trim().isEmpty()) {
-            return "Ce champ est obligatoire. Veuillez renseigner votre taille en cm.";
+        if (input == null || !input.trim().matches("[0-9],[0-9]{2}")) {
+            return "Saisissez la taille au format 0,00 (ex. : 1,73 m).";
         }
 
-        // Conversion de la saisie en nombre decimal
         Double height = parseDecimal(input);
-
-        // Verification du format numerique
-        if (height == null) {
-            return "Veuillez saisir une taille numérique valide (ex. : 175,5).";
+        if (height == null || height < 0.30) {
+            return "La taille minimale autorisée est de 0,30 m.";
         }
-
-        // Verification de la taille minimum
-        if (height < AppConstants.MIN_HEIGHT_CM) {
-            return "Veuillez saisir une taille comprise entre 30 et 300 cm.";
+        if (height > 3.00) {
+            return "La taille maximale autorisée est de 3,00 m.";
         }
-
-        // Verification de la taille maximum
-        if (height > AppConstants.MAX_HEIGHT_CM) {
-            return "La valeur saisie dépasse la limite autorisée de 300 cm.";
-        }
-
         return null;
     }
 
     public static Double parseDecimal(String input) {
-
-        // Verification de la saisie
         if (input == null || input.trim().isEmpty()) {
             return null;
         }
 
         try {
-            // Normalisation du separateur decimal
-            String normalized = input.trim().replace(',', '.');
-
-            // Conversion en nombre decimal
-            double value = Double.parseDouble(normalized);
-
-            // Verification de la validite numerique
-            if (!Double.isFinite(value)) {
-                return null;
-            }
-
-            return value;
-
+            double value = Double.parseDouble(input.trim().replace(',', '.'));
+            return Double.isFinite(value) ? value : null;
         } catch (NumberFormatException exception) {
             return null;
         }

@@ -1,3 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
+
     <string name="app_name">Santé IMC</string>
+
+    <!-- Titres et descriptions -->
+    <string name="screen_title">Santé IMC</string>
+    <string name="screen_description">Renseignez vos informations pour obtenir votre indice de masse corporelle.</string>
+
+    <!-- Champs du formulaire -->
+    <string name="weight_hint">Poids (kg)</string>
+    <string name="decimal_placeholder">00,00</string>
+    <string name="weight_placeholder">000,00</string>
+    <string name="height_hint">Taille (m)</string>
+    <string name="age_hint">Âge (années)</string>
+    <string name="birth_date_hint">Date de naissance (JJ/MM/AAAA)</string>
+    <string name="birth_date_placeholder">00/00/0000</string>
+
+    <!-- Choix du sexe de référence -->
+    <string name="sex_reference_title">Sexe de référence pour interpréter le résultat</string>
+    <string name="sex_female">Féminin</string>
+    <string name="sex_male">Masculin</string>
+    <string name="sex_not_specified">Non renseigné</string>
+
+    <!-- Bouton et résultats -->
+    <string name="calculate_imc">Calculer mon IMC</string>
+    <string name="result_title">Votre résultat</string>
+    <string name="invalid_input">Veuillez saisir une valeur valide.</string>
+    <string name="result_placeholder">Interprétation du résultat.</string>
+
+    <!-- Messages d'erreur -->
+    <string name="birth_date_required">Veuillez renseigner votre date de naissance.</string>
+    <string name="birth_date_invalid">La date de naissance est invalide.</string>
+    <string name="birth_date_future">La date de naissance ne peut pas être dans le futur.</string>
+    <string name="birth_date_age_limit">Âge maximal autorisé : 200 ans.</string>
+
+    <!-- Affichage de l'IMC -->
+    <string name="imc_value_format">IMC : %1$.1f</string>
+
 </resources>

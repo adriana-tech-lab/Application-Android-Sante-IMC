@@ -9,58 +9,50 @@ public class ImcInputValidatorTest {
 
     @Test
     public void validateWeightShouldAcceptValidWeight() {
-
-        // Verification des poids valides
-        assertNull(ImcInputValidator.validateWeight("70.5"));
-        assertNull(ImcInputValidator.validateWeight("70,5"));
-        assertNull(ImcInputValidator.validateWeight("0.1"));
-        assertNull(ImcInputValidator.validateWeight("1000"));
+        assertNull(ImcInputValidator.validateWeight("070,50"));
+        assertNull(ImcInputValidator.validateWeight("000,10"));
+        assertNull(ImcInputValidator.validateWeight("999,99"));
     }
 
     @Test
     public void validateWeightShouldRejectInvalidWeight() {
-
-        // Verification des poids invalides
         assertNotNull(ImcInputValidator.validateWeight(""));
-        assertNotNull(ImcInputValidator.validateWeight("0"));
-        assertNotNull(ImcInputValidator.validateWeight("-5"));
-        assertNotNull(ImcInputValidator.validateWeight("1001"));
+        assertNotNull(ImcInputValidator.validateWeight("70.50"));
+        assertNotNull(ImcInputValidator.validateWeight("70,5"));
+        assertNotNull(ImcInputValidator.validateWeight("0,00"));
+        assertNotNull(ImcInputValidator.validateWeight("-5,00"));
+        assertNotNull(ImcInputValidator.validateWeight("1000,00"));
         assertNotNull(ImcInputValidator.validateWeight("abc"));
     }
 
     @Test
     public void validateHeightShouldAcceptValidHeight() {
-
-        // Verification des tailles valides
-        assertNull(ImcInputValidator.validateHeight("175.5"));
-        assertNull(ImcInputValidator.validateHeight("175,5"));
-        assertNull(ImcInputValidator.validateHeight("30"));
-        assertNull(ImcInputValidator.validateHeight("300"));
+        assertNull(ImcInputValidator.validateHeight("1,73"));
+        assertNull(ImcInputValidator.validateHeight("0,30"));
+        assertNull(ImcInputValidator.validateHeight("0,40"));
+        assertNull(ImcInputValidator.validateHeight("3,00"));
     }
 
     @Test
     public void validateHeightShouldRejectInvalidHeight() {
-
-        // Verification des tailles invalides
         assertNotNull(ImcInputValidator.validateHeight(""));
-        assertNotNull(ImcInputValidator.validateHeight("0"));
-        assertNotNull(ImcInputValidator.validateHeight("-10"));
-        assertNotNull(ImcInputValidator.validateHeight("301"));
+        assertNotNull(ImcInputValidator.validateHeight("1.73"));
+        assertNotNull(ImcInputValidator.validateHeight("1,7"));
+        assertNotNull(ImcInputValidator.validateHeight("0,29"));
+        assertNotNull(ImcInputValidator.validateHeight("3,01"));
+        assertNotNull(ImcInputValidator.validateHeight("4,00"));
         assertNotNull(ImcInputValidator.validateHeight("abc"));
     }
 
     @Test
     public void parseDecimalShouldAcceptCommaAndDot() {
-
-        // Verification des separateurs decimaux
-        assertNull(ImcInputValidator.validateWeight("70,5"));
-        assertNull(ImcInputValidator.validateWeight("70.5"));
+        assertNull(ImcInputValidator.validateWeight("070,50"));
+        assertNotNull(ImcInputValidator.parseDecimal("70,50"));
+        assertNotNull(ImcInputValidator.parseDecimal("70.50"));
     }
 
     @Test
     public void parseDecimalShouldRejectInvalidValues() {
-
-        // Verification des valeurs non numeriques
         assertNull(ImcInputValidator.parseDecimal(""));
         assertNull(ImcInputValidator.parseDecimal("abc"));
         assertNull(ImcInputValidator.parseDecimal("NaN"));
