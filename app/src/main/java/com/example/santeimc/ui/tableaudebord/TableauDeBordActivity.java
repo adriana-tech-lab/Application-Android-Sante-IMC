@@ -8,10 +8,12 @@ import android.os.Build;
 import android.os.Bundle;
 import android.content.res.Configuration;
 import android.view.Gravity;
+import android.view.Menu;
 import android.view.MenuItem;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
+import android.util.TypedValue;
 import android.view.View;
 import android.widget.Button;
 import android.widget.ImageButton;
@@ -193,6 +195,12 @@ public class TableauDeBordActivity extends AppCompatActivity {
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        appliquerCadreEcran();
+    }
+
+    @Override
     public void onConfigurationChanged(@NonNull Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
         appliquerCadreEcran();
@@ -206,80 +214,126 @@ public class TableauDeBordActivity extends AppCompatActivity {
         }
 
         float densite = getResources().getDisplayMetrics().density;
+        float scaledDensite = getResources().getDisplayMetrics().scaledDensity;
         int orientation = getResources().getConfiguration().orientation;
         boolean paysage = (orientation == Configuration.ORIENTATION_LANDSCAPE);
+        int largeurEcranPx = getResources().getDisplayMetrics().widthPixels;
 
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                0,
-                1f
-        );
+        ViewGroup.LayoutParams lpActuel = contenu.getLayoutParams();
+        int largeurCible = !modeTelephone
+                ? ViewGroup.LayoutParams.MATCH_PARENT
+                : (largeurEcranPx > 0
+                        ? Math.min((int) ((paysage ? 520 : 380) * densite), largeurEcranPx)
+                        : (int) ((paysage ? 520 : 380) * densite));
+
+        if (lpActuel instanceof LinearLayout.LayoutParams) {
+            LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) lpActuel;
+            largeurCible = largeurCible;
+            lp.gravity = Gravity.CENTER_HORIZONTAL;
+            
+        } else if (lpActuel != null) {
+            lpActuel.width = largeurCible;
+            contenu.setLayoutParams(lpActuel);
+        }
 
         float echelleBoutons;
         float echelleTexte;
 
         if (!modeTelephone) {
-            lp.width = ViewGroup.LayoutParams.MATCH_PARENT;
-            lp.gravity = Gravity.CENTER_HORIZONTAL;
             contenu.setPadding(0, 0, 0, 0);
-            echelleBoutons = paysage ? 0.92f : 1.0f;
-            echelleTexte = paysage ? 0.95f : 1.0f;
+            echelleBoutons = paysage ? 0.90f : 1.0f;
+            echelleTexte = paysage ? 0.94f : 1.0f;
         } else {
-            int largeurCibleDp = paysage ? 520 : 380;
-            int largeurCiblePx = (int) (largeurCibleDp * densite);
-            int largeurEcranPx = getResources().getDisplayMetrics().widthPixels;
-            lp.width = largeurEcranPx > 0 ? Math.min(largeurCiblePx, largeurEcranPx) : largeurCiblePx;
-            lp.gravity = Gravity.CENTER_HORIZONTAL;
             int margeHorizontale = (int) ((paysage ? 16 : 8) * densite);
             contenu.setPadding(margeHorizontale, 0, margeHorizontale, 0);
-            echelleBoutons = paysage ? 0.85f : 0.92f;
-            echelleTexte = paysage ? 0.90f : 0.95f;
+            echelleBoutons = paysage ? 0.78f : 0.86f;
+            echelleTexte = paysage ? 0.86f : 0.92f;
         }
 
-        contenu.setLayoutParams(lp);
-        adapterArbreVues(zone, echelleBoutons, echelleTexte, densite);
+        
+        if (entete != null) {
+            int insetNav = modeTelephone ? (int) (4 * densite) : (int) (8 * densite);
+            int insetSide = modeTelephone ? (int) (4 * densite) : (int) (8 * densite);
+            entete.setContentInsetStartWithNavigation(insetNav);
+            entete.setContentInsetsRelative(insetSide, insetSide);
+            entete.setContentInsetsAbsolute(insetSide, insetSide);
+            int padBarre = modeTelephone ? (int) (4 * densite) : (int) (8 * densite);
+            entete.setPadding(padBarre, 0, padBarre, 0);
+            ViewGroup.LayoutParams tlp = entete.getLayoutParams();
+            if (tlp instanceof LinearLayout.LayoutParams) {
+                LinearLayout.LayoutParams barLp = (LinearLayout.LayoutParams) tlp;
+                barLp.width = modeTelephone ? largeurCible : ViewGroup.LayoutParams.MATCH_PARENT;
+                barLp.gravity = Gravity.CENTER_HORIZONTAL;
+                entete.setLayoutParams(barLp);
+            }
+            entete.requestLayout();
+        }
+        adapterArbreVues(zone, echelleBoutons, echelleTexte, densite, scaledDensite);
+        zone.post(() -> adapterArbreVues(zone, echelleBoutons, echelleTexte, densite, scaledDensite));
         zone.requestLayout();
     }
 
-    private void adapterArbreVues(View vue, float echelleBoutons, float echelleTexte, float densite) {
+    private void adapterArbreVues(View vue, float echelleBoutons, float echelleTexte, float densite, float scaledDensite) {
         if (vue == null) {
             return;
         }
         if (vue instanceof Button) {
             Button btn = (Button) vue;
-            int padH = (int) (12 * densite * echelleBoutons);
-            int padV = (int) (8 * densite * echelleBoutons);
+            int padH = Math.max(4, (int) (12 * densite * echelleBoutons));
+            int padV = Math.max(4, (int) (8 * densite * echelleBoutons));
             btn.setPadding(padH, padV, padH, padV);
-            btn.setMinHeight((int) (40 * densite * echelleBoutons));
+            btn.setMinimumHeight(0);
+            btn.setMinHeight(Math.max(32, (int) (40 * densite * echelleBoutons)));
             Object baseSize = btn.getTag(R.id.boutonEnregistrer);
             if (!(baseSize instanceof Float)) {
-                baseSize = btn.getTextSize() / densite;
+                baseSize = btn.getTextSize() / scaledDensite;
                 btn.setTag(R.id.boutonEnregistrer, baseSize);
             }
-            btn.setTextSize(((Float) baseSize) * echelleTexte);
+            btn.setTextSize(TypedValue.COMPLEX_UNIT_SP, ((Float) baseSize) * echelleTexte);
+            btn.requestLayout();
         } else if (vue instanceof ImageButton) {
             ImageButton imgBtn = (ImageButton) vue;
-            int taille = (int) (38 * densite * echelleBoutons);
+            int taille = Math.max(28, (int) (36 * densite * echelleBoutons));
             ViewGroup.LayoutParams glp = imgBtn.getLayoutParams();
             if (glp != null) {
                 glp.width = taille;
                 glp.height = taille;
                 imgBtn.setLayoutParams(glp);
             }
+            imgBtn.requestLayout();
         } else if (vue instanceof TextView) {
             TextView tv = (TextView) vue;
+            String texte = tv.getText() != null ? tv.getText().toString().toLowerCase() : "";
+            boolean estDeconnecter = texte.contains("connect") || texte.contains("déconnect")
+                    || texte.contains("deconnect") || texte.contains("reconnect");
+            float facteurSpec = estDeconnecter ? (echelleBoutons * 0.80f) : echelleTexte;
             Object baseText = tv.getTag(R.id.texteHistoriqueVide);
             if (!(baseText instanceof Float)) {
-                baseText = tv.getTextSize() / densite;
+                baseText = tv.getTextSize() / scaledDensite;
                 tv.setTag(R.id.texteHistoriqueVide, baseText);
             }
-            tv.setTextSize(((Float) baseText) * echelleTexte);
+            tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, ((Float) baseText) * facteurSpec);
+            if (estDeconnecter) {
+                int mV = Math.max(4, (int) (6 * densite * echelleBoutons));
+                int mH = Math.max(8, (int) (12 * densite * echelleBoutons));
+                tv.setPadding(mH, mV, mH, mV);
+                tv.setMaxLines(1);
+                tv.setEllipsize(android.text.TextUtils.TruncateAt.END);
+                tv.setMinWidth(0);
+                tv.setMinimumWidth(0);
+                ViewGroup.LayoutParams tlp = tv.getLayoutParams();
+                if (tlp != null && modeTelephone) {
+                    tlp.width = ViewGroup.LayoutParams.WRAP_CONTENT;
+                    tv.setLayoutParams(tlp);
+                }
+                tv.requestLayout();
+            }
         }
 
         if (vue instanceof ViewGroup) {
             ViewGroup groupe = (ViewGroup) vue;
             for (int i = 0; i < groupe.getChildCount(); i++) {
-                adapterArbreVues(groupe.getChildAt(i), echelleBoutons, echelleTexte, densite);
+                adapterArbreVues(groupe.getChildAt(i), echelleBoutons, echelleTexte, densite, scaledDensite);
             }
         }
     }
