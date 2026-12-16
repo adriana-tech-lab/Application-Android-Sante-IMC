@@ -6,10 +6,16 @@ import android.app.AlertDialog;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.content.res.Configuration;
+import android.view.Gravity;
 import android.view.MenuItem;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
 import android.view.View;
 import android.widget.TextView;
 
+import androidx.annotation.NonNull;
 import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.core.content.ContextCompat;
@@ -39,8 +45,12 @@ public class TableauDeBordActivity extends AppCompatActivity {
 
     private static final String CLE_TITRE = "titre";
 
+    private static final String PREFS_AFFICHAGE = "affichage_ecran";
+    private static final String CLE_MODE_TEL = "mode_telephone";
+
     private DrawerLayout tiroir;
     private MaterialToolbar entete;
+    private boolean modeTelephone;
 
     @Override
     protected void onCreate(Bundle etat) {
@@ -56,14 +66,30 @@ public class TableauDeBordActivity extends AppCompatActivity {
 
         tiroir = findViewById(R.id.tiroir);
         entete = findViewById(R.id.entete);
+        modeTelephone = getSharedPreferences(PREFS_AFFICHAGE, MODE_PRIVATE)
+                .getBoolean(CLE_MODE_TEL, false);
         configurerMarges(findViewById(R.id.zonePrincipale));
 
         entete.setNavigationOnClickListener(vue -> tiroir.openDrawer(GravityCompat.START));
         entete.getMenu().clear();
+        MenuItem itemTel = entete.getMenu().add(0, 9002, 0,
+                modeTelephone ? "Mode émulateur" : "Mode téléphone");
+        itemTel.setIcon(android.R.drawable.ic_menu_crop);
+        itemTel.setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM);
+
         entete.getMenu().add(0, 9001, 0, "Alertes")
                 .setIcon(android.R.drawable.ic_popup_reminder)
                 .setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
+
         entete.setOnMenuItemClickListener(item -> {
+            if (item.getItemId() == 9002) {
+                modeTelephone = !modeTelephone;
+                getSharedPreferences(PREFS_AFFICHAGE, MODE_PRIVATE)
+                        .edit().putBoolean(CLE_MODE_TEL, modeTelephone).apply();
+                item.setTitle(modeTelephone ? "Mode émulateur" : "Mode téléphone");
+                appliquerCadreEcran();
+                return true;
+            }
             if (item.getItemId() == 9001) {
                 String derniere = NotificationAlerteHelper.lireDerniereAlerte(this);
                 new AlertDialog.Builder(this)
@@ -75,6 +101,7 @@ public class TableauDeBordActivity extends AppCompatActivity {
             }
             return false;
         });
+        appliquerCadreEcran();
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
                 && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
                 != PackageManager.PERMISSION_GRANTED) {
@@ -161,6 +188,44 @@ public class TableauDeBordActivity extends AppCompatActivity {
         intention.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(intention);
         finish();
+    }
+
+    @Override
+    public void onConfigurationChanged(@NonNull Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        appliquerCadreEcran();
+    }
+
+    private void appliquerCadreEcran() {
+        View contenu = findViewById(R.id.contenu);
+        if (contenu == null) {
+            return;
+        }
+        float densite = getResources().getDisplayMetrics().density;
+        int orientation = getResources().getConfiguration().orientation;
+
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                0,
+                1f
+        );
+
+        if (!modeTelephone) {
+            lp.gravity = Gravity.CENTER_HORIZONTAL;
+            contenu.setPadding(0, 0, 0, 0);
+        } else {
+            int largeurCibleDp = (orientation == Configuration.ORIENTATION_LANDSCAPE) ? 540 : 390;
+            int largeurCiblePx = (int) (largeurCibleDp * densite);
+            int largeurEcranPx = getResources().getDisplayMetrics().widthPixels;
+            lp.width = largeurEcranPx > 0 ? Math.min(largeurCiblePx, largeurEcranPx) : largeurCiblePx;
+            lp.gravity = Gravity.CENTER_HORIZONTAL;
+            int margeHorizontale = (orientation == Configuration.ORIENTATION_LANDSCAPE)
+                    ? (int) (16 * densite) : (int) (8 * densite);
+            contenu.setPadding(margeHorizontale, 0, margeHorizontale, 0);
+        }
+
+        contenu.setLayoutParams(lp);
+        contenu.requestLayout();
     }
 
     private void configurerMarges(View zone) {
