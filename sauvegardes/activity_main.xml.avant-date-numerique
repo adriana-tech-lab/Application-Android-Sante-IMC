@@ -72,8 +72,10 @@
                 android:id="@+id/editBirthDate"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:cursorVisible="true"
-                android:inputType="number"
+                android:focusable="true"
+                android:clickable="true"
+                android:cursorVisible="false"
+                android:inputType="none"
                 android:maxLines="1"
                 android:text="@string/birth_date_placeholder" />
 

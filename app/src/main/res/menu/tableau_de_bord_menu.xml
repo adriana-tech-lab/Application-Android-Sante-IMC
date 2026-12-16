@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <group android:checkableBehavior="single">
+        <item android:id="@+id/menuFormulaire" android:title="@string/menu_formulaire" />
+        <item android:id="@+id/menuProfil" android:title="@string/menu_profil" />
+        <item android:id="@+id/menuDonnees" android:title="@string/menu_donnees" />
+        <item android:id="@+id/menuConseils" android:title="@string/menu_conseils" />
+        <item android:id="@+id/menuHistorique" android:title="@string/menu_historique" />
+    </group>
+    <item android:id="@+id/menuDeconnexion" android:title="@string/menu_deconnexion" />
+</menu>

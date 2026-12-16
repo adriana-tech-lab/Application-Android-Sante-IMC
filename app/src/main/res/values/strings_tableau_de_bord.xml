@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ouvrir_menu">Ouvrir le menu</string>
+    <string name="pied_de_page">Santé IMC · Ne remplace pas un avis médical</string>
+    <string name="menu_formulaire">Calculer mon IMC</string>
+    <string name="menu_profil">Profil</string>
+    <string name="menu_donnees">Mes données</string>
+    <string name="menu_conseils">Conseils du jour</string>
+    <string name="menu_historique">Historique</string>
+    <string name="menu_deconnexion">Déconnexion</string>
+    <string name="aucune_mesure">Aucune mesure pour le moment. Calculez d\'abord votre IMC.</string>
+    <string name="profil_photo">Photo de profil</string>
+    <string name="profil_changer_photo">Changer la photo</string>
+    <string name="profil_nom">Nom</string>
+    <string name="profil_email">Adresse e-mail</string>
+    <string name="profil_telephone">Téléphone (facultatif)</string>
+    <string name="profil_ancien_mot_de_passe">Ancien mot de passe</string>
+    <string name="profil_nouveau_mot_de_passe">Nouveau mot de passe</string>
+    <string name="profil_enregistrer">Enregistrer</string>
+    <string name="profil_enregistre">Profil enregistré</string>
+    <string name="profil_email_invalide">Adresse e-mail invalide</string>
+    <string name="profil_mot_de_passe_court">8 caractères au minimum</string>
+    <string name="profil_mot_de_passe_faux">Ancien mot de passe incorrect</string>
+    <string name="profil_photo_erreur">Impossible de lire cette photo</string>
+    <string name="deconnecte">Vous êtes déconnecté.</string>
+    <string name="se_reconnecter">Se reconnecter</string>
+</resources>

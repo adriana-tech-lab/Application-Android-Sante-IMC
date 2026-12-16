@@ -1,5 +1,7 @@
 package com.example.santeimc.domain.age;
 
+import com.example.santeimc.core.constants.AppConstants;
+
 import java.util.Calendar;
 import java.util.Date;
 import java.util.GregorianCalendar;
@@ -49,11 +51,12 @@ public final class BirthDateAgeCalculator {
         }
 
         Calendar oldestAllowed = (Calendar) reference.clone();
-        oldestAllowed.add(Calendar.YEAR, -200);
+        oldestAllowed.add(Calendar.YEAR, -AppConstants.MAX_AGE_YEARS);
 
         if (birth.before(oldestAllowed)) {
             throw new IllegalArgumentException(
-                    "Âge maximal autorisé : 200 ans."
+                    "Âge maximal autorisé : "
+                            + AppConstants.MAX_AGE_YEARS + " ans."
             );
         }
 

@@ -15,6 +15,9 @@
     <string name="age_hint">Âge (années)</string>
     <string name="birth_date_hint">Date de naissance (JJ/MM/AAAA)</string>
     <string name="birth_date_placeholder">00/00/0000</string>
+    <string name="day_hint">Jour</string>
+    <string name="month_hint">Mois</string>
+    <string name="year_hint">Année</string>
 
     <!-- Choix du sexe de référence -->
     <string name="sex_reference_title">Sexe de référence pour interpréter le résultat</string>
@@ -32,7 +35,7 @@
     <string name="birth_date_required">Veuillez renseigner votre date de naissance.</string>
     <string name="birth_date_invalid">La date de naissance est invalide.</string>
     <string name="birth_date_future">La date de naissance ne peut pas être dans le futur.</string>
-    <string name="birth_date_age_limit">Âge maximal autorisé : 200 ans.</string>
+    <string name="birth_date_age_limit">Âge maximal autorisé : 180 ans.</string>
 
     <!-- Affichage de l'IMC -->
     <string name="imc_value_format">IMC : %1$.1f</string>
