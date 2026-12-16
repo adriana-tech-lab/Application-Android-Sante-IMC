@@ -13,6 +13,8 @@ import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.view.View;
+import android.widget.Button;
+import android.widget.ImageButton;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -197,12 +199,15 @@ public class TableauDeBordActivity extends AppCompatActivity {
     }
 
     private void appliquerCadreEcran() {
+        View zone = findViewById(R.id.zonePrincipale);
         View contenu = findViewById(R.id.contenu);
-        if (contenu == null) {
+        if (zone == null || contenu == null) {
             return;
         }
+
         float densite = getResources().getDisplayMetrics().density;
         int orientation = getResources().getConfiguration().orientation;
+        boolean paysage = (orientation == Configuration.ORIENTATION_LANDSCAPE);
 
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
@@ -210,22 +215,73 @@ public class TableauDeBordActivity extends AppCompatActivity {
                 1f
         );
 
+        float echelleBoutons;
+        float echelleTexte;
+
         if (!modeTelephone) {
+            lp.width = ViewGroup.LayoutParams.MATCH_PARENT;
             lp.gravity = Gravity.CENTER_HORIZONTAL;
             contenu.setPadding(0, 0, 0, 0);
+            echelleBoutons = paysage ? 0.92f : 1.0f;
+            echelleTexte = paysage ? 0.95f : 1.0f;
         } else {
-            int largeurCibleDp = (orientation == Configuration.ORIENTATION_LANDSCAPE) ? 540 : 390;
+            int largeurCibleDp = paysage ? 520 : 380;
             int largeurCiblePx = (int) (largeurCibleDp * densite);
             int largeurEcranPx = getResources().getDisplayMetrics().widthPixels;
             lp.width = largeurEcranPx > 0 ? Math.min(largeurCiblePx, largeurEcranPx) : largeurCiblePx;
             lp.gravity = Gravity.CENTER_HORIZONTAL;
-            int margeHorizontale = (orientation == Configuration.ORIENTATION_LANDSCAPE)
-                    ? (int) (16 * densite) : (int) (8 * densite);
+            int margeHorizontale = (int) ((paysage ? 16 : 8) * densite);
             contenu.setPadding(margeHorizontale, 0, margeHorizontale, 0);
+            echelleBoutons = paysage ? 0.85f : 0.92f;
+            echelleTexte = paysage ? 0.90f : 0.95f;
         }
 
         contenu.setLayoutParams(lp);
-        contenu.requestLayout();
+        adapterArbreVues(zone, echelleBoutons, echelleTexte, densite);
+        zone.requestLayout();
+    }
+
+    private void adapterArbreVues(View vue, float echelleBoutons, float echelleTexte, float densite) {
+        if (vue == null) {
+            return;
+        }
+        if (vue instanceof Button) {
+            Button btn = (Button) vue;
+            int padH = (int) (12 * densite * echelleBoutons);
+            int padV = (int) (8 * densite * echelleBoutons);
+            btn.setPadding(padH, padV, padH, padV);
+            btn.setMinHeight((int) (40 * densite * echelleBoutons));
+            Object baseSize = btn.getTag(R.id.boutonEnregistrer);
+            if (!(baseSize instanceof Float)) {
+                baseSize = btn.getTextSize() / densite;
+                btn.setTag(R.id.boutonEnregistrer, baseSize);
+            }
+            btn.setTextSize(((Float) baseSize) * echelleTexte);
+        } else if (vue instanceof ImageButton) {
+            ImageButton imgBtn = (ImageButton) vue;
+            int taille = (int) (38 * densite * echelleBoutons);
+            ViewGroup.LayoutParams glp = imgBtn.getLayoutParams();
+            if (glp != null) {
+                glp.width = taille;
+                glp.height = taille;
+                imgBtn.setLayoutParams(glp);
+            }
+        } else if (vue instanceof TextView) {
+            TextView tv = (TextView) vue;
+            Object baseText = tv.getTag(R.id.texteHistoriqueVide);
+            if (!(baseText instanceof Float)) {
+                baseText = tv.getTextSize() / densite;
+                tv.setTag(R.id.texteHistoriqueVide, baseText);
+            }
+            tv.setTextSize(((Float) baseText) * echelleTexte);
+        }
+
+        if (vue instanceof ViewGroup) {
+            ViewGroup groupe = (ViewGroup) vue;
+            for (int i = 0; i < groupe.getChildCount(); i++) {
+                adapterArbreVues(groupe.getChildAt(i), echelleBoutons, echelleTexte, densite);
+            }
+        }
     }
 
     private void configurerMarges(View zone) {
