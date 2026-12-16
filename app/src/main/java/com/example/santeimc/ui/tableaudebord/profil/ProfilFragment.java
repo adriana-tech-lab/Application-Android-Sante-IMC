@@ -25,7 +25,6 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 
-/** Modification du nom, de l'e-mail, du téléphone, du mot de passe et de la photo. */
 public class ProfilFragment extends Fragment {
 
     private static final String PHOTO = "photo_profil.jpg";
@@ -47,6 +46,7 @@ public class ProfilFragment extends Fragment {
         EditText nom = vue.findViewById(R.id.champNom);
         EditText email = vue.findViewById(R.id.champEmail);
         EditText telephone = vue.findViewById(R.id.champTelephone);
+        View blocMotDePasse = vue.findViewById(R.id.blocMotDePasse);
         EditText ancien = vue.findViewById(R.id.champAncienMotDePasse);
         EditText nouveau = vue.findViewById(R.id.champNouveauMotDePasse);
         imagePhoto = vue.findViewById(R.id.imagePhoto);
@@ -57,6 +57,14 @@ public class ProfilFragment extends Fragment {
             telephone.setText(stockage.lire(ProfilStockage.TELEPHONE));
         }
         afficherPhoto();
+
+        vue.findViewById(R.id.boutonEditerMotDePasse).setOnClickListener(b -> {
+            boolean afficher = blocMotDePasse.getVisibility() != View.VISIBLE;
+            blocMotDePasse.setVisibility(afficher ? View.VISIBLE : View.GONE);
+            if (afficher) {
+                nouveau.requestFocus();
+            }
+        });
 
         vue.findViewById(R.id.boutonPhoto).setOnClickListener(b -> choixPhoto.launch("image/*"));
 
@@ -70,17 +78,20 @@ public class ProfilFragment extends Fragment {
             String motDePasse = nouveau.getText().toString();
             if (!motDePasse.isEmpty()) {
                 if (motDePasse.length() < 8) {
+                    blocMotDePasse.setVisibility(View.VISIBLE);
                     nouveau.setError(getString(R.string.profil_mot_de_passe_court));
                     return;
                 }
                 if (stockage.aUnMotDePasse()
                         && !stockage.verifierMotDePasse(ancien.getText().toString())) {
+                    blocMotDePasse.setVisibility(View.VISIBLE);
                     ancien.setError(getString(R.string.profil_mot_de_passe_faux));
                     return;
                 }
                 stockage.changerMotDePasse(motDePasse);
                 ancien.setText("");
                 nouveau.setText("");
+                blocMotDePasse.setVisibility(View.GONE);
             }
 
             stockage.enregistrer(
@@ -91,7 +102,6 @@ public class ProfilFragment extends Fragment {
         });
     }
 
-    // La photo est réduite puis copiée dans l'application
     private void enregistrerPhoto(Uri source) {
         if (source == null) {
             return;

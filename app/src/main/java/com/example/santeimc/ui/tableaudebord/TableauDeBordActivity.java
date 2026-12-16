@@ -1,12 +1,18 @@
 package com.example.santeimc.ui.tableaudebord;
 
 import android.content.Intent;
+import android.Manifest;
+import android.app.AlertDialog;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.TextView;
 
 import androidx.activity.OnBackPressedCallback;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.core.content.ContextCompat;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.GravityCompat;
@@ -17,6 +23,7 @@ import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.fragment.app.Fragment;
 
 import com.example.santeimc.R;
+import com.example.santeimc.domain.conseils.NotificationAlerteHelper;
 import com.example.santeimc.data.profil.ProfilStockage;
 import com.example.santeimc.ui.connexion.ConnexionDeconnexionActivity;
 import com.example.santeimc.ui.formulaire.FormulaireImcFragment;
@@ -52,6 +59,28 @@ public class TableauDeBordActivity extends AppCompatActivity {
         configurerMarges(findViewById(R.id.zonePrincipale));
 
         entete.setNavigationOnClickListener(vue -> tiroir.openDrawer(GravityCompat.START));
+        entete.getMenu().clear();
+        entete.getMenu().add(0, 9001, 0, "Alertes")
+                .setIcon(android.R.drawable.ic_popup_reminder)
+                .setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
+        entete.setOnMenuItemClickListener(item -> {
+            if (item.getItemId() == 9001) {
+                String derniere = NotificationAlerteHelper.lireDerniereAlerte(this);
+                new AlertDialog.Builder(this)
+                        .setTitle("Dernière alerte médicale")
+                        .setMessage(derniere.isEmpty() ? "Aucune alerte enregistrée." : derniere)
+                        .setPositiveButton("OK", null)
+                        .show();
+                return true;
+            }
+            return false;
+        });
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED) {
+            registerForActivityResult(new ActivityResultContracts.RequestPermission(), ok -> {})
+                    .launch(Manifest.permission.POST_NOTIFICATIONS);
+        }
 
         NavigationView menu = findViewById(R.id.menuLateral);
         // Le défilement s'arrête net sur « Déconnexion »

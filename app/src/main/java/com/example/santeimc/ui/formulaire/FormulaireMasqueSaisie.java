@@ -1,5 +1,7 @@
 package com.example.santeimc.ui.formulaire;
 
+import com.example.santeimc.core.formatting.MasqueDecimal;
+
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.widget.EditText;

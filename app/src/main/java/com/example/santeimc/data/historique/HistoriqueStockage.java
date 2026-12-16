@@ -5,11 +5,11 @@ import android.content.SharedPreferences;
 
 import org.json.JSONArray;
 import org.json.JSONException;
+import org.json.JSONObject;
 
 import java.util.ArrayList;
 import java.util.List;
 
-/** Conserve toutes les mesures sur le téléphone. */
 public final class HistoriqueStockage {
 
     private static final String FICHIER = "historique_imc";
@@ -31,7 +31,25 @@ public final class HistoriqueStockage {
         }
     }
 
-    /** Renvoie les mesures, de la plus récente à la plus ancienne. */
+    public void supprimerParDate(long date) {
+        try {
+            JSONArray ancien = lireTableau();
+            JSONArray nouveau = new JSONArray();
+            boolean supprime = false;
+            for (int i = 0; i < ancien.length(); i++) {
+                JSONObject obj = ancien.getJSONObject(i);
+                if (!supprime && obj.getLong("date") == date) {
+                    supprime = true;
+                    continue;
+                }
+                nouveau.put(obj);
+            }
+            preferences.edit().putString(CLE, nouveau.toString()).apply();
+        } catch (JSONException exception) {
+            throw new IllegalStateException("Impossible de supprimer la mesure.", exception);
+        }
+    }
+
     public List<MesureImc> lister() {
         List<MesureImc> mesures = new ArrayList<>();
         try {

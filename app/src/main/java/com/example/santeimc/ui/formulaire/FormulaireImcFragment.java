@@ -1,5 +1,7 @@
 package com.example.santeimc.ui.formulaire;
 
+import com.example.santeimc.core.formatting.MasqueDecimal;
+
 import android.os.Bundle;
 import android.view.View;
 import android.widget.EditText;
@@ -16,6 +18,7 @@ import com.example.santeimc.data.historique.HistoriqueStockage;
 import com.example.santeimc.data.historique.MesureImc;
 import com.example.santeimc.domain.age.BirthDateAgeCalculator;
 import com.example.santeimc.domain.conseils.AlerteMedicale;
+import com.example.santeimc.domain.conseils.NotificationAlerteHelper;
 import com.example.santeimc.domain.model.GrowthReferenceSex;
 import com.example.santeimc.domain.model.ImcResult;
 import com.example.santeimc.domain.model.ImcResultFactory;
@@ -178,6 +181,8 @@ public class FormulaireImcFragment extends Fragment {
         texteAlerte.setVisibility(alerte.isEmpty() ? View.GONE : View.VISIBLE);
 
         carteResultat.setVisibility(View.VISIBLE);
+        NotificationAlerteHelper.enregistrerEtNotifierSiBesoin(
+                requireContext(), alerte, resultat.getImc());
     }
 
     private void afficherErreur(String message, View champ) {

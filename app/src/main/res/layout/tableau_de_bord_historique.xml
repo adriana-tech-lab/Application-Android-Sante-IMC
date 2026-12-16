@@ -1,12 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <com.example.santeimc.ui.tableaudebord.historique.GrapheEvolutionImcView
+        android:id="@+id/grapheEvolutionImc"
+        android:layout_width="match_parent"
+        android:layout_height="200dp"
+        android:layout_margin="12dp" />
 
     <ListView
         android:id="@+id/listeHistorique"
         android:layout_width="match_parent"
-        android:layout_height="match_parent" />
+        android:layout_height="0dp"
+        android:layout_weight="1" />
 
     <TextView
         android:id="@+id/texteHistoriqueVide"
@@ -14,4 +22,4 @@
         android:layout_height="wrap_content"
         android:padding="24dp"
         android:text="@string/aucune_mesure" />
-</FrameLayout>
+</LinearLayout>
