@@ -219,38 +219,36 @@ public class TableauDeBordActivity extends AppCompatActivity {
         boolean paysage = (orientation == Configuration.ORIENTATION_LANDSCAPE);
         int largeurEcranPx = getResources().getDisplayMetrics().widthPixels;
 
-        ViewGroup.LayoutParams lpActuel = contenu.getLayoutParams();
-        int largeurCible = !modeTelephone
-                ? ViewGroup.LayoutParams.MATCH_PARENT
-                : (largeurEcranPx > 0
-                        ? Math.min((int) ((paysage ? 520 : 380) * densite), largeurEcranPx)
-                        : (int) ((paysage ? 520 : 380) * densite));
+        float echelleBoutons;
+        float echelleTexte;
+        int largeurCible;
 
+        if (!modeTelephone) {
+            largeurCible = ViewGroup.LayoutParams.MATCH_PARENT;
+            contenu.setPadding(0, 0, 0, 0);
+            echelleBoutons = paysage ? 0.90f : 1.0f;
+            echelleTexte = paysage ? 0.94f : 1.0f;
+        } else {
+            int largeurDp = paysage ? 480 : 360;
+            int ciblePx = (int) (largeurDp * densite);
+            largeurCible = largeurEcranPx > 0 ? Math.min(ciblePx, largeurEcranPx) : ciblePx;
+            int margeHorizontale = (int) ((paysage ? 12 : 8) * densite);
+            contenu.setPadding(margeHorizontale, 0, margeHorizontale, 0);
+            echelleBoutons = paysage ? 0.78f : 0.85f;
+            echelleTexte = paysage ? 0.86f : 0.90f;
+        }
+
+        ViewGroup.LayoutParams lpActuel = contenu.getLayoutParams();
         if (lpActuel instanceof LinearLayout.LayoutParams) {
             LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) lpActuel;
-            largeurCible = largeurCible;
+            lp.width = largeurCible;
             lp.gravity = Gravity.CENTER_HORIZONTAL;
-            
+            contenu.setLayoutParams(lp);
         } else if (lpActuel != null) {
             lpActuel.width = largeurCible;
             contenu.setLayoutParams(lpActuel);
         }
 
-        float echelleBoutons;
-        float echelleTexte;
-
-        if (!modeTelephone) {
-            contenu.setPadding(0, 0, 0, 0);
-            echelleBoutons = paysage ? 0.90f : 1.0f;
-            echelleTexte = paysage ? 0.94f : 1.0f;
-        } else {
-            int margeHorizontale = (int) ((paysage ? 16 : 8) * densite);
-            contenu.setPadding(margeHorizontale, 0, margeHorizontale, 0);
-            echelleBoutons = paysage ? 0.78f : 0.86f;
-            echelleTexte = paysage ? 0.86f : 0.92f;
-        }
-
-        
         if (entete != null) {
             int insetNav = modeTelephone ? (int) (4 * densite) : (int) (8 * densite);
             int insetSide = modeTelephone ? (int) (4 * densite) : (int) (8 * densite);
@@ -268,8 +266,49 @@ public class TableauDeBordActivity extends AppCompatActivity {
             }
             entete.requestLayout();
         }
+
+        View root = findViewById(android.R.id.content);
+        if (root instanceof ViewGroup) {
+            for (int i = 0; i < ((ViewGroup) root).getChildCount(); i++) {
+                View enfant = ((ViewGroup) root).getChildAt(i);
+                if (enfant instanceof androidx.drawerlayout.widget.DrawerLayout) {
+                    androidx.drawerlayout.widget.DrawerLayout dl = (androidx.drawerlayout.widget.DrawerLayout) enfant;
+                    for (int j = 0; j < dl.getChildCount(); j++) {
+                        View child = dl.getChildAt(j);
+                        ViewGroup.LayoutParams clp = child.getLayoutParams();
+                        if (clp instanceof androidx.drawerlayout.widget.DrawerLayout.LayoutParams) {
+                            androidx.drawerlayout.widget.DrawerLayout.LayoutParams dLP =
+                                    (androidx.drawerlayout.widget.DrawerLayout.LayoutParams) clp;
+                            if (dLP.gravity == Gravity.START || dLP.gravity == Gravity.LEFT) {
+                                int maxDrawer = modeTelephone
+                                        ? Math.min((int) (210 * densite), (int) (largeurCible * 0.75f))
+                                        : (int) (250 * densite);
+                                dLP.width = Math.max((int) (180 * densite), maxDrawer);
+                                child.setLayoutParams(dLP);
+                            }
+                        }
+                        if (child instanceof com.google.android.material.navigation.NavigationView) {
+                            com.google.android.material.navigation.NavigationView nav =
+                                    (com.google.android.material.navigation.NavigationView) child;
+                            nav.setItemMaxLines(1);
+                            int itemPadH = modeTelephone ? (int) (8 * densite) : (int) (14 * densite);
+                            int itemPadV = modeTelephone ? (int) (4 * densite) : (int) (8 * densite);
+                            nav.setPadding(itemPadH, itemPadV, itemPadH, itemPadV);
+                            adapterArbreVues(nav, echelleBoutons, echelleTexte, densite, scaledDensite);
+                            nav.post(() -> adapterArbreVues(nav, echelleBoutons, echelleTexte, densite, scaledDensite));
+                            nav.requestLayout();
+                        }
+                    }
+                    dl.requestLayout();
+                }
+            }
+        }
+
         adapterArbreVues(zone, echelleBoutons, echelleTexte, densite, scaledDensite);
-        zone.post(() -> adapterArbreVues(zone, echelleBoutons, echelleTexte, densite, scaledDensite));
+        zone.post(() -> {
+            adapterArbreVues(zone, echelleBoutons, echelleTexte, densite, scaledDensite);
+            zone.requestLayout();
+        });
         zone.requestLayout();
     }
 
