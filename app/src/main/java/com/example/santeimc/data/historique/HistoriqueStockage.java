@@ -10,7 +10,7 @@ import org.json.JSONObject;
 import java.util.ArrayList;
 import java.util.List;
 
-public final class HistoriqueStockage {
+public final class HistoriqueStockage implements HistoriqueDepot {
 
     private static final String FICHIER = "historique_imc";
     private static final String CLE = "mesures";

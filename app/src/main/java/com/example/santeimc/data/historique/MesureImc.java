@@ -22,6 +22,11 @@ public final class MesureImc {
         this.ageEnMois = ageEnMois;
     }
 
+    /** Crée une mesure à partir de valeurs brutes (tests, import). */
+    public static MesureImc creer(long date, double poidsKg, double tailleCm, double imc, int ageEnMois) {
+        return new MesureImc(date, poidsKg, tailleCm, imc, ageEnMois);
+    }
+
     public static MesureImc depuis(ImcResult resultat) {
         return new MesureImc(
                 System.currentTimeMillis(),
