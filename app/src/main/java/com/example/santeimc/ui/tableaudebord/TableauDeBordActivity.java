@@ -345,8 +345,7 @@ public class TableauDeBordActivity extends AppCompatActivity {
         } else if (vue instanceof TextView) {
             TextView tv = (TextView) vue;
             String texte = tv.getText() != null ? tv.getText().toString().toLowerCase() : "";
-            boolean estDeconnecter = texte.contains("connect") || texte.contains("déconnect")
-                    || texte.contains("deconnect") || texte.contains("reconnect");
+            boolean estDeconnecter = texte.equals(getString(R.string.menu_deconnexion).toLowerCase());
             float facteurSpec = estDeconnecter ? (echelleBoutons * 0.80f) : echelleTexte;
             Object baseText = tv.getTag(R.id.texteHistoriqueVide);
             if (!(baseText instanceof Float)) {
