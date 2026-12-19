@@ -63,8 +63,10 @@ public final class HistoriqueStatistiques {
         }
 
         int n = mesures.size();
+        double moyenneImc = sommeImc / n;
+        double moyennePoids = sommePoids / n;
         if (n < 2) {
-            return new HistoriqueStatistiques(n, sommeImc, min, max, sommePoids, 0,
+            return new HistoriqueStatistiques(n, moyenneImc, min, max, moyennePoids, 0,
                     Tendance.INDETERMINEE);
         }
 
@@ -77,7 +79,7 @@ public final class HistoriqueStatistiques {
         } else {
             tendance = Tendance.STABLE;
         }
-        return new HistoriqueStatistiques(n, sommeImc / n, min, max, sommePoids / n,
+        return new HistoriqueStatistiques(n, moyenneImc, min, max, moyennePoids,
                 variation, tendance);
     }
 }
