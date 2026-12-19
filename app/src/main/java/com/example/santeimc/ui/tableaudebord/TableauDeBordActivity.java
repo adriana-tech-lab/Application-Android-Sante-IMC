@@ -130,6 +130,8 @@ public class TableauDeBordActivity extends AppCompatActivity {
             }
         });
 
+        getSupportFragmentManager().registerFragmentLifecycleCallbacks(new androidx.fragment.app.FragmentManager.FragmentLifecycleCallbacks() { @Override public void onFragmentViewCreated(@NonNull androidx.fragment.app.FragmentManager fm, @NonNull Fragment f, @NonNull View v, Bundle s) { appliquerCadreEcran(); } }, false);
+
         if (etat == null) {
             menu.setCheckedItem(R.id.menuFormulaire);
             afficher(new FormulaireImcFragment(), getString(R.string.menu_formulaire));
@@ -214,7 +216,7 @@ public class TableauDeBordActivity extends AppCompatActivity {
         }
 
         float densite = getResources().getDisplayMetrics().density;
-        float scaledDensite = getResources().getDisplayMetrics().scaledDensity;
+        float scaledDensite = densite * getResources().getConfiguration().fontScale;
         int orientation = getResources().getConfiguration().orientation;
         boolean paysage = (orientation == Configuration.ORIENTATION_LANDSCAPE);
         int largeurEcranPx = getResources().getDisplayMetrics().widthPixels;
