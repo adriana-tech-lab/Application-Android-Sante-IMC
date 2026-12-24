@@ -50,7 +50,7 @@ final class FormulaireFiltreChiffresAdapter extends ArrayAdapter<String> {
 
             for (String option : new ArrayList<>(toutes)) {
                 if (texte.isEmpty()
-                        || option.startsWith(texte)
+                        || option.toLowerCase().startsWith(texte.toLowerCase())
                         || option.replaceFirst("^0", "").startsWith(texte)) {
                     resultat.add(option);
                 }
