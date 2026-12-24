@@ -20,9 +20,8 @@ import java.util.TimeZone;
 final class FormulaireDateNaissance {
 
     private static final String[] MOIS = {
-            "01 - Janvier", "02 - Février", "03 - Mars", "04 - Avril",
-            "05 - Mai", "06 - Juin", "07 - Juillet", "08 - Août",
-            "09 - Septembre", "10 - Octobre", "11 - Novembre", "12 - Décembre"
+            "Janvier", "Février", "Mars", "Avril", "Mai", "Juin",
+            "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"
     };
 
     private final MaterialAutoCompleteTextView champJour;
@@ -58,9 +57,15 @@ final class FormulaireDateNaissance {
     private void configurer(MaterialAutoCompleteTextView champ, FormulaireFiltreChiffresAdapter adaptateur, Runnable action) {
         champ.setAdapter(adaptateur);
         champ.setThreshold(0);
-        champ.setOnClickListener(vue -> {
-            adaptateur.getFilter().filter(champ.getText());
-            champ.showDropDown();
+        champ.setOnClickListener(vue -> ouvrirListe(champ, adaptateur));
+        View.OnFocusChangeListener ancien = champ.getOnFocusChangeListener();
+        champ.setOnFocusChangeListener((vue, aLeFocus) -> {
+            if (ancien != null) {
+                ancien.onFocusChange(vue, aLeFocus);
+            }
+            if (aLeFocus) {
+                ouvrirListe(champ, adaptateur);
+            }
         });
         champ.setOnItemClickListener((parent, vue, position, id) -> {
             adaptateur.reinitialiser();
@@ -80,6 +85,18 @@ final class FormulaireDateNaissance {
                 }
                 action.run();
             }
+        });
+    }
+
+    private void ouvrirListe(MaterialAutoCompleteTextView champ, FormulaireFiltreChiffresAdapter adaptateur) {
+        champ.post(() -> {
+            // Champ déjà rempli : on propose de nouveau toute la liste
+            if (lire(champ) > 0) {
+                adaptateur.reinitialiser();
+            } else {
+                adaptateur.getFilter().filter(champ.getText());
+            }
+            champ.showDropDown();
         });
     }
 
@@ -131,7 +148,12 @@ final class FormulaireDateNaissance {
     }
 
     private static int lire(MaterialAutoCompleteTextView champ) {
-        String valeur = champ.getText().toString().split(" - ")[0].trim();
+        String valeur = champ.getText().toString().trim();
+        for (int i = 0; i < MOIS.length; i++) {
+            if (MOIS[i].equalsIgnoreCase(valeur)) {
+                return i + 1;
+            }
+        }
         try {
             return Integer.parseInt(valeur);
         } catch (NumberFormatException exception) {
