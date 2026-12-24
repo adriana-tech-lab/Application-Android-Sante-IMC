@@ -1,1 +1,1 @@
-Travail de Nathan, conservé hors compilation. Version d'origine : branche nathan/formulaire-dashboard.
+Formulaire de Nathan, conservé hors compilation. Son écran de résultat est dans ui/resultat.

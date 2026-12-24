@@ -35,9 +35,10 @@
     <string name="birth_date_required">Veuillez renseigner votre date de naissance.</string>
     <string name="birth_date_invalid">La date de naissance est invalide.</string>
     <string name="birth_date_future">La date de naissance ne peut pas être dans le futur.</string>
-    <string name="birth_date_age_limit">Âge maximal autorisé : 180 ans.</string>
+    <string name="birth_date_age_limit">Âge maximal autorisé : 120 ans.</string>
 
     <!-- Affichage de l'IMC -->
     <string name="imc_value_format">IMC : %1$.1f</string>
 
+    <string name="new_calculation">Nouveau calcul</string>
 </resources>

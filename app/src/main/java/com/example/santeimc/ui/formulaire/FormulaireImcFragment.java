@@ -40,10 +40,6 @@ public class FormulaireImcFragment extends Fragment {
     private EditText champTaille;
     private RadioGroup choixSexe;
     private TextView texteErreur;
-    private TextView texteImc;
-    private TextView texteInterpretation;
-    private TextView texteAlerte;
-    private View carteResultat;
     private FormulaireDateNaissance dateNaissance;
 
     public FormulaireImcFragment() {
@@ -56,10 +52,6 @@ public class FormulaireImcFragment extends Fragment {
         champTaille = vue.findViewById(R.id.editHeight);
         choixSexe = vue.findViewById(R.id.radioGroupSex);
         texteErreur = vue.findViewById(R.id.textError);
-        texteImc = vue.findViewById(R.id.textImcValue);
-        texteInterpretation = vue.findViewById(R.id.textInterpretation);
-        texteAlerte = vue.findViewById(R.id.textAlerte);
-        carteResultat = vue.findViewById(R.id.cardResult);
 
         FormulaireMasqueSaisie.appliquer(champPoids, 5);
         FormulaireMasqueSaisie.appliquer(champTaille, 3);
@@ -101,7 +93,6 @@ public class FormulaireImcFragment extends Fragment {
     }
 
     private void controlerDate() {
-        carteResultat.setVisibility(View.GONE);
         texteErreur.setVisibility(View.GONE);
 
         if (dateNaissance.estComplete()) {
@@ -171,24 +162,19 @@ public class FormulaireImcFragment extends Fragment {
     }
 
     private void afficherResultat(ImcResult resultat) {
-        texteErreur.setVisibility(View.GONE);
-        texteImc.setText(getString(R.string.imc_value_format, resultat.getDisplayedImc()));
-        texteInterpretation.setText(resultat.getInterpretation());
-
         String alerte = AlerteMedicale.message(
                 resultat.getImc(), resultat.getAge().getTotalMonths());
-        texteAlerte.setText(alerte);
-        texteAlerte.setVisibility(alerte.isEmpty() ? View.GONE : View.VISIBLE);
-
-        carteResultat.setVisibility(View.VISIBLE);
         NotificationAlerteHelper.enregistrerEtNotifierSiBesoin(
                 requireContext(), alerte, resultat.getImc());
+        getParentFragmentManager().beginTransaction()
+                .replace(R.id.contenu, com.example.santeimc.ui.resultat.DashboardFragment.creer(
+                        resultat.getDisplayedImc(), resultat.getInterpretation(), alerte))
+                .commit();
     }
 
     private void afficherErreur(String message, View champ) {
         texteErreur.setText(message);
         texteErreur.setVisibility(View.VISIBLE);
-        carteResultat.setVisibility(View.GONE);
         champ.requestFocus();
     }
 }
