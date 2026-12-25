@@ -13,11 +13,12 @@ import com.example.santeimc.data.historique.HistoriqueStockage;
 import com.example.santeimc.data.historique.MesureImc;
 import com.example.santeimc.domain.conseils.AlerteMedicale;
 import com.example.santeimc.domain.conseils.ConseilsDuJour;
+import com.example.santeimc.domain.conseils.ConseilsParCategorie;
 
 import java.util.Calendar;
 import java.util.List;
 
-/** Conseils du jour, adaptés à la dernière mesure. */
+/** Conseils du jour, adaptés à l'âge et à la catégorie de la dernière mesure. */
 public class ConseilsFragment extends Fragment {
 
     public ConseilsFragment() {
@@ -35,8 +36,10 @@ public class ConseilsFragment extends Fragment {
         }
 
         MesureImc derniere = mesures.get(0);
-        String conseils = ConseilsDuJour.pour(
-                derniere.ageEnMois, Calendar.getInstance().get(Calendar.DAY_OF_YEAR));
+        int jour = Calendar.getInstance().get(Calendar.DAY_OF_YEAR);
+        String conseils = derniere.ageEnMois < 216
+                ? ConseilsDuJour.pour(derniere.ageEnMois, jour)
+                : ConseilsParCategorie.duJour(derniere.imc, derniere.ageEnMois, jour);
         String alerte = AlerteMedicale.message(derniere.imc, derniere.ageEnMois);
 
         texte.setText(alerte.isEmpty() ? conseils : alerte + "\n\n" + conseils);

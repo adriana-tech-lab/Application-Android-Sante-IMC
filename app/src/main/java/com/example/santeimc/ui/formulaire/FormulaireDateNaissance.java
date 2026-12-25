@@ -135,6 +135,32 @@ final class FormulaireDateNaissance {
         return BirthDateAgeCalculator.calculate(lire(champJour), lire(champMois), annee(), new Date());
     }
 
+    /** Message à afficher au-dessus de la date, ou null. */
+    String erreur(boolean terminee) {
+        String jour = champJour.getText().toString().trim();
+        String annee = champAnnee.getText().toString().trim();
+        String incorrecte = "Date incorrecte, veuillez réessayer s'il vous plaît.";
+
+        if (!jour.isEmpty() && (lire(champJour) < 1 || lire(champJour) > 31)) {
+            return incorrecte + " Le jour va de 1 à 31.";
+        }
+        if (annee.length() >= 4) {
+            int ecart = aujourdhui.get(Calendar.YEAR) - lire(champAnnee);
+            if (annee.length() > 4 || ecart < 0 || ecart > AppConstants.MAX_AGE_YEARS) {
+                return incorrecte + " Vérifiez l'année.";
+            }
+        }
+        if (!estComplete()) {
+            return terminee ? "Veuillez renseigner votre date de naissance complète." : null;
+        }
+        try {
+            calculerAge();
+            return null;
+        } catch (IllegalArgumentException exception) {
+            return incorrecte + " " + exception.getMessage();
+        }
+    }
+
     View champAFocaliser() {
         int jour = lire(champJour);
         int moisChoisi = lire(champMois);

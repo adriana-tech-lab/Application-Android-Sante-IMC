@@ -3,7 +3,18 @@
     <style name="Base.Theme.SantaIMC" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">#1976D2</item>
         <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorPrimaryContainer">#D6E9FB</item>
+        <item name="colorOnPrimaryContainer">#0D3C6E</item>
+        <item name="colorSecondary">#1976D2</item>
+        <item name="colorOnSecondary">#FFFFFF</item>
+        <item name="colorSecondaryContainer">#D6E9FB</item>
+        <item name="colorOnSecondaryContainer">#0D3C6E</item>
+        <item name="colorTertiary">#1976D2</item>
     </style>
 
     <style name="Theme.SantaIMC" parent="Base.Theme.SantaIMC" />
+    <style name="FormeRonde" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
 </resources>

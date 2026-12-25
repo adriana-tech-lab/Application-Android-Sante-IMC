@@ -32,11 +32,19 @@
             android:textSize="14sp"
             android:textColor="?attr/colorOnSurfaceVariant" />
 
+        <TextView
+            android:id="@+id/erreurPoids"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:textColor="?attr/colorError"
+            android:visibility="gone" />
+
         <!-- Poids -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="28dp"
+            android:layout_marginTop="12dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
@@ -65,7 +73,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:imeOptions="actionNext"
-                    android:inputType="number"
+                    android:inputType="numberDecimal"
+                    android:digits="0123456789,."
                     android:maxLines="1" />
 
             </com.google.android.material.textfield.TextInputLayout>
@@ -83,6 +92,14 @@
                 android:text="+" />
 
         </LinearLayout>
+
+        <TextView
+            android:id="@+id/erreurDate"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:textColor="?attr/colorError"
+            android:visibility="gone" />
 
         <!-- Libellé permanent de la date de naissance -->
         <TextView
@@ -161,6 +178,14 @@
 
         </LinearLayout>
 
+        <TextView
+            android:id="@+id/erreurTaille"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:textColor="?attr/colorError"
+            android:visibility="gone" />
+
         <!-- Taille -->
         <LinearLayout
             android:layout_width="match_parent"
@@ -194,7 +219,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:imeOptions="actionDone"
-                    android:inputType="number"
+                    android:inputType="numberDecimal"
+                    android:digits="0123456789,."
                     android:maxLines="1" />
 
             </com.google.android.material.textfield.TextInputLayout>
@@ -258,19 +284,6 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
             android:text="@string/calculate_imc" />
-
-        <!-- Message d'erreur -->
-        <TextView
-            android:id="@+id/textError"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:text="@string/invalid_input"
-            android:textColor="?attr/colorError"
-            android:textSize="14sp"
-            android:visibility="gone"
-            tools:visibility="visible" />
-
 
     </LinearLayout>
 

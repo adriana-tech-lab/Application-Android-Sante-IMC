@@ -16,12 +16,35 @@
     <string name="profil_telephone">Téléphone (facultatif)</string>
     <string name="profil_ancien_mot_de_passe">Ancien mot de passe</string>
     <string name="profil_nouveau_mot_de_passe">Nouveau mot de passe</string>
+    <string name="profil_confirmer_mot_de_passe">Confirmer le nouveau mot de passe</string>
     <string name="profil_enregistrer">Enregistrer</string>
     <string name="profil_enregistre">Profil enregistré</string>
     <string name="profil_email_invalide">Adresse e-mail invalide</string>
-    <string name="profil_mot_de_passe_court">8 caractères au minimum</string>
     <string name="profil_mot_de_passe_faux">Ancien mot de passe incorrect</string>
     <string name="profil_photo_erreur">Impossible de lire cette photo</string>
-    <string name="deconnecte">Vous êtes déconnecté.</string>
-    <string name="se_reconnecter">Se reconnecter</string>
+    <string name="compte_connexion">Connexion</string>
+    <string name="compte_creer">Créer un compte</string>
+    <string name="compte_se_connecter">Se connecter</string>
+    <string name="compte_deja_inscrit">J\'ai déjà un compte</string>
+    <string name="compte_pas_encore">Créer un nouveau compte</string>
+    <string name="compte_mot_de_passe">Mot de passe</string>
+    <string name="compte_confirmation">Confirmer le mot de passe</string>
+    <string name="compte_nom_requis">Veuillez saisir votre nom</string>
+    <string name="compte_confirmation_differente">Les deux mots de passe sont différents</string>
+    <string name="compte_email_pris">Un compte existe déjà avec cette adresse</string>
+    <string name="compte_identifiants_faux">Adresse e-mail ou mot de passe incorrect</string>
+    <string name="historique_recherche">Rechercher (date, IMC, poids)</string>
+    <string name="historique_aucun_resultat">Aucune mesure ne correspond à la recherche.</string>
+    <string name="bilan_exporter">Exporter mon bilan (PDF)</string>
+    <string name="bilan_enregistre">Bilan PDF enregistré</string>
+    <string name="bilan_erreur">Impossible de créer le bilan PDF</string>
+    <string name="menu_notifications">Notifications</string>
+    <string name="aucune_notification">Aucune notification.</string>
+    <string name="effacer_notifications">Tout effacer</string>
+    <string-array name="historique_tris">
+        <item>Plus récentes</item>
+        <item>Plus anciennes</item>
+        <item>IMC croissant</item>
+        <item>IMC décroissant</item>
+    </string-array>
 </resources>

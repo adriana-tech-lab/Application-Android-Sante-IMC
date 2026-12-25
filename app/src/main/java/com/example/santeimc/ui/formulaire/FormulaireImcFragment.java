@@ -1,7 +1,5 @@
 package com.example.santeimc.ui.formulaire;
 
-import com.example.santeimc.core.formatting.MasqueDecimal;
-
 import android.os.Bundle;
 import android.view.View;
 import android.widget.EditText;
@@ -14,6 +12,7 @@ import androidx.fragment.app.Fragment;
 
 import com.example.santeimc.R;
 import com.example.santeimc.core.validation.ImcInputValidator;
+import com.example.santeimc.core.validation.SaisieNaturelle;
 import com.example.santeimc.data.historique.HistoriqueStockage;
 import com.example.santeimc.data.historique.MesureImc;
 import com.example.santeimc.domain.age.BirthDateAgeCalculator;
@@ -24,6 +23,7 @@ import com.example.santeimc.domain.model.ImcResult;
 import com.example.santeimc.domain.model.ImcResultFactory;
 import com.example.santeimc.domain.model.PersonAge;
 import com.example.santeimc.domain.model.PersonProfile;
+import com.example.santeimc.ui.commun.MessageErreur;
 
 import java.util.Locale;
 
@@ -39,7 +39,9 @@ public class FormulaireImcFragment extends Fragment {
     private EditText champPoids;
     private EditText champTaille;
     private RadioGroup choixSexe;
-    private TextView texteErreur;
+    private TextView erreurPoids;
+    private TextView erreurDate;
+    private TextView erreurTaille;
     private FormulaireDateNaissance dateNaissance;
 
     public FormulaireImcFragment() {
@@ -51,21 +53,34 @@ public class FormulaireImcFragment extends Fragment {
         champPoids = vue.findViewById(R.id.editWeight);
         champTaille = vue.findViewById(R.id.editHeight);
         choixSexe = vue.findViewById(R.id.radioGroupSex);
-        texteErreur = vue.findViewById(R.id.textError);
+        erreurPoids = vue.findViewById(R.id.erreurPoids);
+        erreurDate = vue.findViewById(R.id.erreurDate);
+        erreurTaille = vue.findViewById(R.id.erreurTaille);
 
-        FormulaireMasqueSaisie.appliquer(champPoids, 5);
-        FormulaireMasqueSaisie.appliquer(champTaille, 3);
+        // Contrôle pendant la frappe, puis contrôle complet quand on quitte le champ
+        MessageErreur.surSaisie(champPoids, () -> controlerPoids(false));
+        MessageErreur.surSaisie(champTaille, () -> controlerTaille(false));
+        champPoids.setOnFocusChangeListener((v, focus) -> {
+            if (!focus && champPoids.length() > 0) {
+                controlerPoids(true);
+            }
+        });
+        champTaille.setOnFocusChangeListener((v, focus) -> {
+            if (!focus && champTaille.length() > 0) {
+                controlerTaille(true);
+            }
+        });
         dateNaissance = new FormulaireDateNaissance(vue, this::controlerDate);
 
         vue.findViewById(R.id.buttonWeightMinus).setOnClickListener(
-                b -> ajusterValeur(champPoids, -PAS_POIDS_KG, POIDS_MIN, POIDS_MAX, 5, "%.2f"));
+                b -> ajusterValeur(champPoids, -PAS_POIDS_KG, POIDS_MIN, POIDS_MAX, "%.1f"));
         vue.findViewById(R.id.buttonWeightPlus).setOnClickListener(
-                b -> ajusterValeur(champPoids, PAS_POIDS_KG, POIDS_MIN, POIDS_MAX, 5, "%.2f"));
+                b -> ajusterValeur(champPoids, PAS_POIDS_KG, POIDS_MIN, POIDS_MAX, "%.1f"));
 
         vue.findViewById(R.id.buttonHeightMinus).setOnClickListener(
-                b -> ajusterValeur(champTaille, -PAS_TAILLE_M, TAILLE_MIN, TAILLE_MAX, 3, "%.2f"));
+                b -> ajusterValeur(champTaille, -PAS_TAILLE_M, TAILLE_MIN, TAILLE_MAX, "%.2f"));
         vue.findViewById(R.id.buttonHeightPlus).setOnClickListener(
-                b -> ajusterValeur(champTaille, PAS_TAILLE_M, TAILLE_MIN, TAILLE_MAX, 3, "%.2f"));
+                b -> ajusterValeur(champTaille, PAS_TAILLE_M, TAILLE_MIN, TAILLE_MAX, "%.2f"));
 
         vue.findViewById(R.id.buttonCalculate).setOnClickListener(bouton -> calculer());
     }
@@ -75,57 +90,35 @@ public class FormulaireImcFragment extends Fragment {
             double delta,
             double min,
             double max,
-            int nombreChiffres,
             String format
     ) {
         Double courant = ImcInputValidator.parseDecimal(champ.getText().toString());
         double valeur = courant == null ? min : courant + delta;
-        if (valeur < min) {
-            valeur = min;
-        } else if (valeur > max) {
-            valeur = max;
-        }
-        String brut = String.format(Locale.ROOT, format, valeur)
-                .replace(".", "")
-                .replace(",", "");
-        champ.setText(MasqueDecimal.formater(brut, nombreChiffres));
+        valeur = Math.max(min, Math.min(max, valeur));
+        champ.setText(String.format(Locale.FRANCE, format, valeur));
         champ.setSelection(champ.length());
     }
 
-    private void controlerDate() {
-        texteErreur.setVisibility(View.GONE);
+    private boolean controlerPoids(boolean terminee) {
+        return MessageErreur.afficher(erreurPoids,
+                SaisieNaturelle.erreurPoids(champPoids.getText().toString(), terminee));
+    }
 
-        if (dateNaissance.estComplete()) {
-            try {
-                dateNaissance.calculerAge();
-            } catch (IllegalArgumentException exception) {
-                texteErreur.setText(exception.getMessage());
-                texteErreur.setVisibility(View.VISIBLE);
-            }
-        }
+    private boolean controlerTaille(boolean terminee) {
+        return MessageErreur.afficher(erreurTaille,
+                SaisieNaturelle.erreurTaille(champTaille.getText().toString(), terminee));
+    }
+
+    private void controlerDate() {
+        MessageErreur.afficher(erreurDate, dateNaissance.erreur(false));
     }
 
     private void calculer() {
-        String poidsSaisi = champPoids.getText().toString();
-        String tailleSaisie = champTaille.getText().toString();
-
-        String erreur = ImcInputValidator.validateWeight(poidsSaisi);
-        if (erreur != null) {
-            afficherErreur(erreur, champPoids);
-            return;
-        }
-
-        erreur = ImcInputValidator.validateHeight(tailleSaisie);
-        if (erreur != null) {
-            afficherErreur(erreur, champTaille);
-            return;
-        }
-
-        if (!dateNaissance.estComplete()) {
-            afficherErreur(
-                    getString(R.string.birth_date_required),
-                    dateNaissance.champAFocaliser()
-            );
+        // Toutes les erreurs apparaissent en même temps, chacune au-dessus de son champ
+        boolean correct = controlerPoids(true);
+        correct &= controlerTaille(true);
+        correct &= MessageErreur.afficher(erreurDate, dateNaissance.erreur(true));
+        if (!correct) {
             return;
         }
 
@@ -137,16 +130,16 @@ public class FormulaireImcFragment extends Fragment {
             );
 
             ImcResult resultat = ImcResultFactory.create(
-                    ImcInputValidator.parseDecimal(poidsSaisi),
-                    ImcInputValidator.parseDecimal(tailleSaisie) * 100.0,
+                    ImcInputValidator.parseDecimal(champPoids.getText().toString()),
+                    ImcInputValidator.parseDecimal(champTaille.getText().toString()) * 100.0,
                     profil
             );
 
-            afficherResultat(resultat);
             new HistoriqueStockage(requireContext()).ajouter(MesureImc.depuis(resultat));
+            afficherResultat(resultat);
 
         } catch (IllegalArgumentException exception) {
-            afficherErreur(exception.getMessage(), dateNaissance.champAFocaliser());
+            MessageErreur.afficher(erreurDate, exception.getMessage());
         }
     }
 
@@ -164,17 +157,15 @@ public class FormulaireImcFragment extends Fragment {
     private void afficherResultat(ImcResult resultat) {
         String alerte = AlerteMedicale.message(
                 resultat.getImc(), resultat.getAge().getTotalMonths());
-        NotificationAlerteHelper.enregistrerEtNotifierSiBesoin(
-                requireContext(), alerte, resultat.getImc());
+        NotificationAlerteHelper.publier(
+                requireContext(),
+                String.format(Locale.FRANCE, "%s : IMC %.1f",
+                        alerte.isEmpty() ? "Nouveau résultat" : "Alerte santé",
+                        resultat.getImc()),
+                alerte.isEmpty() ? "Votre IMC est dans la plage de référence." : alerte);
         getParentFragmentManager().beginTransaction()
-                .replace(R.id.contenu, com.example.santeimc.ui.resultat.DashboardFragment.creer(
+                .replace(R.id.contenu, com.example.santeimc.ui.resultat.ResultatFragment.creer(
                         resultat.getDisplayedImc(), resultat.getInterpretation(), alerte))
                 .commit();
-    }
-
-    private void afficherErreur(String message, View champ) {
-        texteErreur.setText(message);
-        texteErreur.setVisibility(View.VISIBLE);
-        champ.requestFocus();
     }
 }

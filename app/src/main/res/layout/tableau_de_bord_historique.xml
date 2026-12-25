@@ -10,6 +10,28 @@
         android:layout_height="200dp"
         android:layout_margin="12dp" />
 
+    <EditText
+        android:id="@+id/champRechercheHistorique"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="12dp"
+        android:hint="@string/historique_recherche"
+        android:inputType="text"
+        android:minHeight="48dp" />
+
+    <Spinner
+        android:id="@+id/choixTriHistorique"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginHorizontal="12dp" />
+
+    <TextView
+        android:id="@+id/texteStatistiques"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="8dp" />
+
     <ListView
         android:id="@+id/listeHistorique"
         android:layout_width="match_parent"
@@ -22,4 +44,11 @@
         android:layout_height="wrap_content"
         android:padding="24dp"
         android:text="@string/aucune_mesure" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/boutonBilanPdf"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="12dp"
+        android:text="@string/bilan_exporter" />
 </LinearLayout>

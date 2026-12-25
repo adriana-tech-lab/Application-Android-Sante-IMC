@@ -1,5 +1,6 @@
 package com.example.santeimc.domain.interpretation;
 
+import com.example.santeimc.domain.conseils.ConseilsParCategorie;
 import com.example.santeimc.domain.model.PersonAge;
 import com.example.santeimc.domain.model.PersonProfile;
 import com.example.santeimc.domain.model.GrowthReferenceSex;
@@ -111,7 +112,7 @@ public final class ImcInterpreter {
 
         return category + "\n\n"
                 + explanation + "\n\n"
-                + getRecommendations(totalMonths)
+                + ConseilsParCategorie.complets(imc, totalMonths)
                 + "\n\nÀ RETENIR\n"
                 + "L'IMC est un indicateur de dépistage. Il ne constitue "
                 + "pas un diagnostic médical. En cas de question ou "
@@ -135,52 +136,24 @@ public final class ImcInterpreter {
                     + "par un professionnel de santé.";
         }
 
-        if (totalMonths < 216) {
-            return "CONSEILS ET RECOMMANDATIONS\n\n"
-                    + "ALIMENTATION\n"
-                    + "• Proposer des repas variés et équilibrés.\n"
-                    + "• Intégrer des fruits, des légumes, des céréales "
-                    + "et des sources de protéines.\n"
-                    + "• Encourager une hydratation régulière, "
-                    + "notamment avec de l'eau.\n"
-                    + "• Éviter les régimes restrictifs et les "
-                    + "interdictions alimentaires injustifiées.\n\n"
-                    + "ACTIVITÉS\n"
-                    + "• Encourager les activités ludiques : marche, "
-                    + "vélo, danse, jeux et sports appréciés.\n"
-                    + "• Favoriser le mouvement au quotidien, "
-                    + "sans imposer d'exercice excessif.\n\n"
-                    + "HYGIÈNE DE VIE\n"
-                    + "• Maintenir des horaires de sommeil réguliers.\n"
-                    + "• Favoriser des habitudes positives en famille.\n"
-                    + "• Demander conseil à un professionnel de santé "
-                    + "pour un accompagnement adapté à la croissance.";
-        }
-
         return "CONSEILS ET RECOMMANDATIONS\n\n"
                 + "ALIMENTATION\n"
-                + "• Privilégier une alimentation variée comprenant "
-                + "des fruits, des légumes, des céréales et "
-                + "des sources de protéines.\n"
-                + "• Varier les aliments et les modes de préparation.\n"
-                + "• Boire régulièrement de l'eau.\n"
-                + "• Limiter la consommation habituelle de boissons "
-                + "très sucrées et d'aliments très transformés.\n\n"
-                + "ACTIVITÉS PHYSIQUES\n"
-                + "• Choisir une activité appréciée : marche, vélo, "
-                + "natation, danse ou autre activité adaptée.\n"
-                + "• Reprendre progressivement si l'activité physique "
-                + "est inhabituelle.\n"
-                + "• Éviter les efforts excessifs et tenir compte "
-                + "de ses capacités.\n\n"
+                + "• Proposer des repas variés et équilibrés.\n"
+                + "• Intégrer des fruits, des légumes, des céréales "
+                + "et des sources de protéines.\n"
+                + "• Encourager une hydratation régulière, "
+                + "notamment avec de l'eau.\n"
+                + "• Éviter les régimes restrictifs et les "
+                + "interdictions alimentaires injustifiées.\n\n"
+                + "ACTIVITÉS\n"
+                + "• Encourager les activités ludiques : marche, "
+                + "vélo, danse, jeux et sports appréciés.\n"
+                + "• Favoriser le mouvement au quotidien, "
+                + "sans imposer d'exercice excessif.\n\n"
                 + "HYGIÈNE DE VIE\n"
-                + "• Maintenir un sommeil régulier et suffisant.\n"
-                + "• Prendre des repas dans de bonnes conditions.\n"
-                + "• Éviter de se fier uniquement au chiffre de l'IMC "
-                + "pour évaluer sa santé.\n\n"
-                + "SUIVI\n"
-                + "• Un professionnel de santé peut proposer "
-                + "des recommandations adaptées à la situation "
-                + "et aux besoins de chacun.";
+                + "• Maintenir des horaires de sommeil réguliers.\n"
+                + "• Favoriser des habitudes positives en famille.\n"
+                + "• Demander conseil à un professionnel de santé "
+                + "pour un accompagnement adapté à la croissance.";
     }
 }

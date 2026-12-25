@@ -12,22 +12,22 @@ import com.example.santeimc.R;
 import com.example.santeimc.ui.formulaire.FormulaireImcFragment;
 
 /** Écran de résultat, d'après le travail de Nathan. */
-public class DashboardFragment extends Fragment {
+public class ResultatFragment extends Fragment {
 
     private static final String CLE_IMC = "imc";
     private static final String CLE_INTERPRETATION = "interpretation";
     private static final String CLE_ALERTE = "alerte";
 
-    public DashboardFragment() {
-        super(R.layout.fragment_dashboard);
+    public ResultatFragment() {
+        super(R.layout.fragment_resultat);
     }
 
-    public static DashboardFragment creer(double imc, String interpretation, String alerte) {
+    public static ResultatFragment creer(double imc, String interpretation, String alerte) {
         Bundle donnees = new Bundle();
         donnees.putDouble(CLE_IMC, imc);
         donnees.putString(CLE_INTERPRETATION, interpretation);
         donnees.putString(CLE_ALERTE, alerte);
-        DashboardFragment ecran = new DashboardFragment();
+        ResultatFragment ecran = new ResultatFragment();
         ecran.setArguments(donnees);
         return ecran;
     }

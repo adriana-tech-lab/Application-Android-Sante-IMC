@@ -1,69 +1,80 @@
 package com.example.santeimc.data.historique;
 
+import android.content.ContentValues;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.database.Cursor;
+
+import com.example.santeimc.data.base.BaseDonnees;
+import com.example.santeimc.data.compte.Session;
 
 import org.json.JSONArray;
 import org.json.JSONException;
-import org.json.JSONObject;
 
 import java.util.ArrayList;
 import java.util.List;
 
+/** Historique SQLite, limité à la personne connectée. */
 public final class HistoriqueStockage implements HistoriqueDepot {
 
-    private static final String FICHIER = "historique_imc";
-    private static final String CLE = "mesures";
-
-    private final SharedPreferences preferences;
+    private final BaseDonnees base;
+    private final long utilisateurId;
 
     public HistoriqueStockage(Context contexte) {
-        preferences = contexte.getSharedPreferences(FICHIER, Context.MODE_PRIVATE);
+        this(contexte, new Session(contexte).utilisateurId());
     }
 
+    public HistoriqueStockage(Context contexte, long utilisateurId) {
+        base = BaseDonnees.obtenir(contexte);
+        this.utilisateurId = utilisateurId;
+    }
+
+    @Override
     public void ajouter(MesureImc mesure) {
-        try {
-            JSONArray tableau = lireTableau();
-            tableau.put(mesure.versJson());
-            preferences.edit().putString(CLE, tableau.toString()).apply();
-        } catch (JSONException exception) {
-            throw new IllegalStateException("Impossible d'enregistrer la mesure.", exception);
-        }
+        ContentValues valeurs = new ContentValues();
+        valeurs.put("utilisateur_id", utilisateurId);
+        valeurs.put("date", mesure.date);
+        valeurs.put("poids", mesure.poidsKg);
+        valeurs.put("taille", mesure.tailleCm);
+        valeurs.put("imc", mesure.imc);
+        valeurs.put("age_mois", mesure.ageEnMois);
+        base.getWritableDatabase().insertOrThrow("mesures", null, valeurs);
     }
 
+    @Override
     public void supprimerParDate(long date) {
-        try {
-            JSONArray ancien = lireTableau();
-            JSONArray nouveau = new JSONArray();
-            boolean supprime = false;
-            for (int i = 0; i < ancien.length(); i++) {
-                JSONObject obj = ancien.getJSONObject(i);
-                if (!supprime && obj.getLong("date") == date) {
-                    supprime = true;
-                    continue;
-                }
-                nouveau.put(obj);
-            }
-            preferences.edit().putString(CLE, nouveau.toString()).apply();
-        } catch (JSONException exception) {
-            throw new IllegalStateException("Impossible de supprimer la mesure.", exception);
-        }
+        base.getWritableDatabase().delete("mesures",
+                "utilisateur_id = ? AND date = ?",
+                new String[]{String.valueOf(utilisateurId), String.valueOf(date)});
     }
 
+    @Override
     public List<MesureImc> lister() {
         List<MesureImc> mesures = new ArrayList<>();
-        try {
-            JSONArray tableau = lireTableau();
-            for (int i = tableau.length() - 1; i >= 0; i--) {
-                mesures.add(MesureImc.depuisJson(tableau.getJSONObject(i)));
+        try (Cursor c = base.getReadableDatabase().rawQuery(
+                "SELECT date, poids, taille, imc, age_mois FROM mesures "
+                        + "WHERE utilisateur_id = ? ORDER BY date DESC, id DESC",
+                new String[]{String.valueOf(utilisateurId)})) {
+            while (c.moveToNext()) {
+                mesures.add(MesureImc.creer(c.getLong(0), c.getDouble(1),
+                        c.getDouble(2), c.getDouble(3), c.getInt(4)));
             }
-        } catch (JSONException exception) {
-            throw new IllegalStateException("Historique illisible.", exception);
         }
         return mesures;
     }
 
-    private JSONArray lireTableau() throws JSONException {
-        return new JSONArray(preferences.getString(CLE, "[]"));
+    /** Transfère l'historique enregistré par l'ancienne version (SharedPreferences). */
+    public void reprendreAncienHistorique(Context contexte) {
+        SharedPreferences ancien =
+                contexte.getSharedPreferences("historique_imc", Context.MODE_PRIVATE);
+        try {
+            JSONArray tableau = new JSONArray(ancien.getString("mesures", "[]"));
+            for (int i = 0; i < tableau.length(); i++) {
+                ajouter(MesureImc.depuisJson(tableau.getJSONObject(i)));
+            }
+            ancien.edit().clear().apply();
+        } catch (JSONException exception) {
+            // Ancien historique illisible : on le laisse en place sans bloquer l'inscription.
+        }
     }
 }

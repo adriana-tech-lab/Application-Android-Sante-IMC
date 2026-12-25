@@ -37,11 +37,11 @@ public class GrapheEvolutionImcView extends View {
         paintZoneNormale.setColor(Color.parseColor("#1A16A34A"));
         paintZoneNormale.setStyle(Paint.Style.FILL);
 
-        paintCourbe.setColor(Color.parseColor("#0F766E"));
+        paintCourbe.setColor(Color.parseColor("#1976D2"));
         paintCourbe.setStrokeWidth(2.8f * d);
         paintCourbe.setStyle(Paint.Style.STROKE);
 
-        paintPoint.setColor(Color.parseColor("#0F766E"));
+        paintPoint.setColor(Color.parseColor("#1976D2"));
         paintPoint.setStyle(Paint.Style.FILL);
 
         paintTexte.setColor(Color.parseColor("#334155"));

@@ -2,21 +2,14 @@ package com.example.santeimc.ui.tableaudebord;
 
 import android.content.Intent;
 import android.Manifest;
-import android.app.AlertDialog;
+import android.graphics.BitmapFactory;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
-import android.content.res.Configuration;
-import android.view.Gravity;
 import android.view.Menu;
 import android.view.MenuItem;
-import android.view.ViewGroup;
-import android.widget.FrameLayout;
-import android.widget.LinearLayout;
-import android.util.TypedValue;
 import android.view.View;
-import android.widget.Button;
-import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -31,81 +24,63 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
 
 import com.example.santeimc.R;
 import com.example.santeimc.domain.conseils.NotificationAlerteHelper;
+import com.example.santeimc.data.compte.CompteDepot;
+import com.example.santeimc.data.compte.Session;
+import com.example.santeimc.data.notification.NotificationDepot;
 import com.example.santeimc.data.profil.ProfilStockage;
+import com.example.santeimc.ui.commun.CadreTelephone;
 import com.example.santeimc.ui.connexion.ConnexionDeconnexionActivity;
 import com.example.santeimc.ui.formulaire.FormulaireImcFragment;
 import com.example.santeimc.ui.tableaudebord.conseils.ConseilsFragment;
 import com.example.santeimc.ui.tableaudebord.donnees.DonneesFragment;
 import com.example.santeimc.ui.tableaudebord.historique.HistoriqueFragment;
+import com.example.santeimc.ui.tableaudebord.notifications.NotificationsFragment;
 import com.example.santeimc.ui.tableaudebord.profil.ProfilFragment;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.navigation.NavigationView;
+
+import java.io.File;
 
 /** Écran principal : header, menu latéral, contenu et footer. */
 public class TableauDeBordActivity extends AppCompatActivity {
 
     private static final String CLE_TITRE = "titre";
-
-    private static final String PREFS_AFFICHAGE = "affichage_ecran";
-    private static final String CLE_MODE_TEL = "mode_telephone";
+    private static final int ID_CLOCHE = 9001;
 
     private DrawerLayout tiroir;
     private MaterialToolbar entete;
-    private boolean modeTelephone;
 
     @Override
     protected void onCreate(Bundle etat) {
         super.onCreate(etat);
 
-        if (new ProfilStockage(this).estDeconnecte()) {
+        Session session = new Session(this);
+        if (!session.estConnecte() || !new CompteDepot(this).existe(session.utilisateurId())) {
             ouvrirDeconnexion();
             return;
         }
 
         WindowCompat.enableEdgeToEdge(getWindow());
         setContentView(R.layout.tableau_de_bord_activite);
+        CadreTelephone.appliquer(this);
 
         tiroir = findViewById(R.id.tiroir);
         entete = findViewById(R.id.entete);
-        modeTelephone = getSharedPreferences(PREFS_AFFICHAGE, MODE_PRIVATE)
-                .getBoolean(CLE_MODE_TEL, false);
         configurerMarges(findViewById(R.id.zonePrincipale));
 
         entete.setNavigationOnClickListener(vue -> tiroir.openDrawer(GravityCompat.START));
         entete.getMenu().clear();
-        MenuItem itemTel = entete.getMenu().add(0, 9002, 0,
-                modeTelephone ? "Mode émulateur" : "Mode téléphone");
-        itemTel.setIcon(android.R.drawable.ic_menu_crop);
-        itemTel.setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM);
-
-        entete.getMenu().add(0, 9001, 0, "Alertes")
-                .setIcon(android.R.drawable.ic_popup_reminder)
+        entete.getMenu().add(0, ID_CLOCHE, 0, R.string.menu_notifications)
+                .setIcon(R.drawable.icone_notification)
                 .setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
-
         entete.setOnMenuItemClickListener(item -> {
-            if (item.getItemId() == 9002) {
-                modeTelephone = !modeTelephone;
-                getSharedPreferences(PREFS_AFFICHAGE, MODE_PRIVATE)
-                        .edit().putBoolean(CLE_MODE_TEL, modeTelephone).apply();
-                item.setTitle(modeTelephone ? "Mode émulateur" : "Mode téléphone");
-                appliquerCadreEcran();
-                return true;
-            }
-            if (item.getItemId() == 9001) {
-                String derniere = NotificationAlerteHelper.lireDerniereAlerte(this);
-                new AlertDialog.Builder(this)
-                        .setTitle("Dernière alerte médicale")
-                        .setMessage(derniere.isEmpty() ? "Aucune alerte enregistrée." : derniere)
-                        .setPositiveButton("OK", null)
-                        .show();
-                return true;
-            }
-            return false;
+            ouvrirNotifications();
+            return true;
         });
-        appliquerCadreEcran();
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
                 && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
                 != PackageManager.PERMISSION_GRANTED) {
@@ -130,7 +105,22 @@ public class TableauDeBordActivity extends AppCompatActivity {
             }
         });
 
-        getSupportFragmentManager().registerFragmentLifecycleCallbacks(new androidx.fragment.app.FragmentManager.FragmentLifecycleCallbacks() { @Override public void onFragmentViewCreated(@NonNull androidx.fragment.app.FragmentManager fm, @NonNull Fragment f, @NonNull View v, Bundle s) { appliquerCadreEcran(); } }, false);
+        // La cloche signale les nouveautés à chaque changement d'écran
+        getSupportFragmentManager().registerFragmentLifecycleCallbacks(
+                new FragmentManager.FragmentLifecycleCallbacks() {
+                    @Override
+                    public void onFragmentResumed(@NonNull FragmentManager gestion, @NonNull Fragment f) {
+                        actualiserCloche();
+                    }
+                }, false);
+
+        // La photo du menu suit les changements du profil
+        tiroir.addDrawerListener(new DrawerLayout.SimpleDrawerListener() {
+            @Override
+            public void onDrawerStateChanged(int nouvelEtat) {
+                actualiserEntete();
+            }
+        });
 
         if (etat == null) {
             menu.setCheckedItem(R.id.menuFormulaire);
@@ -139,10 +129,48 @@ public class TableauDeBordActivity extends AppCompatActivity {
             entete.setTitle(etat.getCharSequence(CLE_TITRE));
         }
 
-        TextView nom = menu.getHeaderView(0).findViewById(R.id.texteNomMenu);
-        String nomEnregistre = new ProfilStockage(this).lire(ProfilStockage.NOM);
-        if (!nomEnregistre.isEmpty()) {
-            nom.setText(nomEnregistre);
+        actualiserEntete();
+        if (etat == null && getIntent().getBooleanExtra(
+                NotificationAlerteHelper.OUVRIR_NOTIFICATIONS, false)) {
+            ouvrirNotifications();
+        }
+    }
+
+    @Override
+    protected void onNewIntent(Intent intention) {
+        super.onNewIntent(intention);
+        if (tiroir != null && intention.getBooleanExtra(
+                NotificationAlerteHelper.OUVRIR_NOTIFICATIONS, false)) {
+            ouvrirNotifications();
+        }
+    }
+
+    private void ouvrirNotifications() {
+        NavigationView menu = findViewById(R.id.menuLateral);
+        MenuItem coche = menu.getCheckedItem();
+        if (coche != null) {
+            coche.setChecked(false);
+        }
+        afficher(new NotificationsFragment(), getString(R.string.menu_notifications));
+    }
+
+    private void actualiserCloche() {
+        boolean nouvelles = new NotificationDepot(this).nombreNonLues() > 0;
+        entete.getMenu().findItem(ID_CLOCHE).setIcon(
+                nouvelles ? R.drawable.icone_notification_nouvelle : R.drawable.icone_notification);
+    }
+
+    private void actualiserEntete() {
+        View haut = ((NavigationView) findViewById(R.id.menuLateral)).getHeaderView(0);
+        String nom = new ProfilStockage(this).lire(ProfilStockage.NOM);
+        if (!nom.isEmpty()) {
+            ((TextView) haut.findViewById(R.id.texteNomMenu)).setText(nom);
+        }
+        File photo = new File(getFilesDir(),
+                "photo_profil_" + new Session(this).utilisateurId() + ".jpg");
+        if (photo.exists()) {
+            ((ImageView) haut.findViewById(R.id.imagePhotoMenu))
+                    .setImageBitmap(BitmapFactory.decodeFile(photo.getPath()));
         }
     }
 
@@ -159,7 +187,7 @@ public class TableauDeBordActivity extends AppCompatActivity {
         tiroir.closeDrawer(GravityCompat.START);
 
         if (id == R.id.menuDeconnexion) {
-            new ProfilStockage(this).definirDeconnecte(true);
+            new Session(this).fermer();
             ouvrirDeconnexion();
             return false;
         }
@@ -194,188 +222,6 @@ public class TableauDeBordActivity extends AppCompatActivity {
         intention.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(intention);
         finish();
-    }
-
-    @Override
-    protected void onResume() {
-        super.onResume();
-        appliquerCadreEcran();
-    }
-
-    @Override
-    public void onConfigurationChanged(@NonNull Configuration newConfig) {
-        super.onConfigurationChanged(newConfig);
-        appliquerCadreEcran();
-    }
-
-    private void appliquerCadreEcran() {
-        View zone = findViewById(R.id.zonePrincipale);
-        View contenu = findViewById(R.id.contenu);
-        if (zone == null || contenu == null) {
-            return;
-        }
-
-        float densite = getResources().getDisplayMetrics().density;
-        float scaledDensite = densite * getResources().getConfiguration().fontScale;
-        int orientation = getResources().getConfiguration().orientation;
-        boolean paysage = (orientation == Configuration.ORIENTATION_LANDSCAPE);
-        int largeurEcranPx = getResources().getDisplayMetrics().widthPixels;
-
-        float echelleBoutons;
-        float echelleTexte;
-        int largeurCible;
-
-        if (!modeTelephone) {
-            largeurCible = ViewGroup.LayoutParams.MATCH_PARENT;
-            contenu.setPadding(0, 0, 0, 0);
-            echelleBoutons = paysage ? 0.90f : 1.0f;
-            echelleTexte = paysage ? 0.94f : 1.0f;
-        } else {
-            int largeurDp = paysage ? 480 : 360;
-            int ciblePx = (int) (largeurDp * densite);
-            largeurCible = largeurEcranPx > 0 ? Math.min(ciblePx, largeurEcranPx) : ciblePx;
-            int margeHorizontale = (int) ((paysage ? 12 : 8) * densite);
-            contenu.setPadding(margeHorizontale, 0, margeHorizontale, 0);
-            echelleBoutons = paysage ? 0.78f : 0.85f;
-            echelleTexte = paysage ? 0.86f : 0.90f;
-        }
-
-        ViewGroup.LayoutParams lpActuel = contenu.getLayoutParams();
-        if (lpActuel instanceof LinearLayout.LayoutParams) {
-            LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) lpActuel;
-            lp.width = largeurCible;
-            lp.gravity = Gravity.CENTER_HORIZONTAL;
-            contenu.setLayoutParams(lp);
-        } else if (lpActuel != null) {
-            lpActuel.width = largeurCible;
-            contenu.setLayoutParams(lpActuel);
-        }
-
-        if (entete != null) {
-            int insetNav = modeTelephone ? (int) (4 * densite) : (int) (8 * densite);
-            int insetSide = modeTelephone ? (int) (4 * densite) : (int) (8 * densite);
-            entete.setContentInsetStartWithNavigation(insetNav);
-            entete.setContentInsetsRelative(insetSide, insetSide);
-            entete.setContentInsetsAbsolute(insetSide, insetSide);
-            int padBarre = modeTelephone ? (int) (4 * densite) : (int) (8 * densite);
-            entete.setPadding(padBarre, 0, padBarre, 0);
-            ViewGroup.LayoutParams tlp = entete.getLayoutParams();
-            if (tlp instanceof LinearLayout.LayoutParams) {
-                LinearLayout.LayoutParams barLp = (LinearLayout.LayoutParams) tlp;
-                barLp.width = modeTelephone ? largeurCible : ViewGroup.LayoutParams.MATCH_PARENT;
-                barLp.gravity = Gravity.CENTER_HORIZONTAL;
-                entete.setLayoutParams(barLp);
-            }
-            entete.requestLayout();
-        }
-
-        View root = findViewById(android.R.id.content);
-        if (root instanceof ViewGroup) {
-            for (int i = 0; i < ((ViewGroup) root).getChildCount(); i++) {
-                View enfant = ((ViewGroup) root).getChildAt(i);
-                if (enfant instanceof androidx.drawerlayout.widget.DrawerLayout) {
-                    androidx.drawerlayout.widget.DrawerLayout dl = (androidx.drawerlayout.widget.DrawerLayout) enfant;
-                    for (int j = 0; j < dl.getChildCount(); j++) {
-                        View child = dl.getChildAt(j);
-                        ViewGroup.LayoutParams clp = child.getLayoutParams();
-                        if (clp instanceof androidx.drawerlayout.widget.DrawerLayout.LayoutParams) {
-                            androidx.drawerlayout.widget.DrawerLayout.LayoutParams dLP =
-                                    (androidx.drawerlayout.widget.DrawerLayout.LayoutParams) clp;
-                            if (dLP.gravity == Gravity.START || dLP.gravity == Gravity.LEFT) {
-                                int maxDrawer = modeTelephone
-                                        ? Math.min((int) (210 * densite), (int) (largeurCible * 0.75f))
-                                        : (int) (250 * densite);
-                                dLP.width = Math.max((int) (180 * densite), maxDrawer);
-                                child.setLayoutParams(dLP);
-                            }
-                        }
-                        if (child instanceof com.google.android.material.navigation.NavigationView) {
-                            com.google.android.material.navigation.NavigationView nav =
-                                    (com.google.android.material.navigation.NavigationView) child;
-                            nav.setItemMaxLines(1);
-                            int itemPadH = modeTelephone ? (int) (8 * densite) : (int) (14 * densite);
-                            int itemPadV = modeTelephone ? (int) (4 * densite) : (int) (8 * densite);
-                            nav.setPadding(itemPadH, itemPadV, itemPadH, itemPadV);
-                            adapterArbreVues(nav, echelleBoutons, echelleTexte, densite, scaledDensite);
-                            nav.post(() -> adapterArbreVues(nav, echelleBoutons, echelleTexte, densite, scaledDensite));
-                            nav.requestLayout();
-                        }
-                    }
-                    dl.requestLayout();
-                }
-            }
-        }
-
-        adapterArbreVues(zone, echelleBoutons, echelleTexte, densite, scaledDensite);
-        zone.post(() -> {
-            adapterArbreVues(zone, echelleBoutons, echelleTexte, densite, scaledDensite);
-            zone.requestLayout();
-        });
-        zone.requestLayout();
-    }
-
-    private void adapterArbreVues(View vue, float echelleBoutons, float echelleTexte, float densite, float scaledDensite) {
-        if (vue == null) {
-            return;
-        }
-        if (vue instanceof Button) {
-            Button btn = (Button) vue;
-            int padH = Math.max(4, (int) (12 * densite * echelleBoutons));
-            int padV = Math.max(4, (int) (8 * densite * echelleBoutons));
-            btn.setPadding(padH, padV, padH, padV);
-            btn.setMinimumHeight(0);
-            btn.setMinHeight(Math.max(32, (int) (40 * densite * echelleBoutons)));
-            Object baseSize = btn.getTag(R.id.boutonEnregistrer);
-            if (!(baseSize instanceof Float)) {
-                baseSize = btn.getTextSize() / scaledDensite;
-                btn.setTag(R.id.boutonEnregistrer, baseSize);
-            }
-            btn.setTextSize(TypedValue.COMPLEX_UNIT_SP, ((Float) baseSize) * echelleTexte);
-            btn.requestLayout();
-        } else if (vue instanceof ImageButton) {
-            ImageButton imgBtn = (ImageButton) vue;
-            int taille = Math.max(28, (int) (36 * densite * echelleBoutons));
-            ViewGroup.LayoutParams glp = imgBtn.getLayoutParams();
-            if (glp != null) {
-                glp.width = taille;
-                glp.height = taille;
-                imgBtn.setLayoutParams(glp);
-            }
-            imgBtn.requestLayout();
-        } else if (vue instanceof TextView) {
-            TextView tv = (TextView) vue;
-            String texte = tv.getText() != null ? tv.getText().toString().toLowerCase() : "";
-            boolean estDeconnecter = texte.equals(getString(R.string.menu_deconnexion).toLowerCase());
-            float facteurSpec = estDeconnecter ? (echelleBoutons * 0.80f) : echelleTexte;
-            Object baseText = tv.getTag(R.id.texteHistoriqueVide);
-            if (!(baseText instanceof Float)) {
-                baseText = tv.getTextSize() / scaledDensite;
-                tv.setTag(R.id.texteHistoriqueVide, baseText);
-            }
-            tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, ((Float) baseText) * facteurSpec);
-            if (estDeconnecter) {
-                int mV = Math.max(4, (int) (6 * densite * echelleBoutons));
-                int mH = Math.max(8, (int) (12 * densite * echelleBoutons));
-                tv.setPadding(mH, mV, mH, mV);
-                tv.setMaxLines(1);
-                tv.setEllipsize(android.text.TextUtils.TruncateAt.END);
-                tv.setMinWidth(0);
-                tv.setMinimumWidth(0);
-                ViewGroup.LayoutParams tlp = tv.getLayoutParams();
-                if (tlp != null && modeTelephone) {
-                    tlp.width = ViewGroup.LayoutParams.WRAP_CONTENT;
-                    tv.setLayoutParams(tlp);
-                }
-                tv.requestLayout();
-            }
-        }
-
-        if (vue instanceof ViewGroup) {
-            ViewGroup groupe = (ViewGroup) vue;
-            for (int i = 0; i < groupe.getChildCount(); i++) {
-                adapterArbreVues(groupe.getChildAt(i), echelleBoutons, echelleTexte, densite, scaledDensite);
-            }
-        }
     }
 
     private void configurerMarges(View zone) {

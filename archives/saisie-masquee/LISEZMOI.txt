@@ -1,0 +1,1 @@
+Ancienne saisie masquée (000,00), remplacée par une saisie naturelle. Conservée hors compilation.

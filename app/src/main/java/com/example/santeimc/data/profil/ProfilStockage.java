@@ -1,80 +1,61 @@
 package com.example.santeimc.data.profil;
 
+import android.content.ContentValues;
 import android.content.Context;
-import android.content.SharedPreferences;
-import android.util.Base64;
+import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
 
-import java.security.GeneralSecurityException;
-import java.security.MessageDigest;
-import java.security.SecureRandom;
+import com.example.santeimc.data.base.BaseDonnees;
+import com.example.santeimc.data.compte.CompteDepot;
+import com.example.santeimc.data.compte.MotDePasse;
+import com.example.santeimc.data.compte.Session;
 
-import javax.crypto.SecretKeyFactory;
-import javax.crypto.spec.PBEKeySpec;
-
-/** Profil et état de connexion. Le mot de passe n'est jamais enregistré en clair. */
+/** Profil de la personne connectée. */
 public final class ProfilStockage {
 
     public static final String NOM = "nom";
     public static final String EMAIL = "email";
     public static final String TELEPHONE = "telephone";
 
-    private static final String SEL = "sel";
-    private static final String EMPREINTE = "empreinte";
-    private static final String DECONNECTE = "deconnecte";
-
-    private final SharedPreferences preferences;
+    private final BaseDonnees base;
+    private final String[] id;
 
     public ProfilStockage(Context contexte) {
-        preferences = contexte.getSharedPreferences("profil", Context.MODE_PRIVATE);
+        base = BaseDonnees.obtenir(contexte);
+        id = new String[]{String.valueOf(new Session(contexte).utilisateurId())};
     }
 
+    /** {@code cle} vaut NOM, EMAIL ou TELEPHONE. */
     public String lire(String cle) {
-        return preferences.getString(cle, "");
+        try (Cursor c = base.getReadableDatabase().query(
+                "utilisateurs", new String[]{cle}, "id = ?", id, null, null, null)) {
+            return c.moveToFirst() ? c.getString(0) : "";
+        }
     }
 
-    public void enregistrer(String nom, String email, String telephone) {
-        preferences.edit()
-                .putString(NOM, nom)
-                .putString(EMAIL, email)
-                .putString(TELEPHONE, telephone)
-                .apply();
-    }
-
-    public boolean aUnMotDePasse() {
-        return preferences.contains(EMPREINTE);
+    /** Renvoie false si l'adresse e-mail appartient déjà à un autre compte. */
+    public boolean enregistrer(String nom, String email, String telephone) {
+        ContentValues valeurs = new ContentValues();
+        valeurs.put(NOM, nom);
+        valeurs.put(EMAIL, CompteDepot.normaliserEmail(email));
+        valeurs.put(TELEPHONE, telephone);
+        return base.getWritableDatabase().updateWithOnConflict(
+                "utilisateurs", valeurs, "id = ?", id, SQLiteDatabase.CONFLICT_IGNORE) == 1;
     }
 
     public boolean verifierMotDePasse(String motDePasse) {
-        byte[] sel = Base64.decode(lire(SEL), Base64.NO_WRAP);
-        byte[] attendue = Base64.decode(lire(EMPREINTE), Base64.NO_WRAP);
-        return MessageDigest.isEqual(attendue, calculerEmpreinte(motDePasse, sel));
+        try (Cursor c = base.getReadableDatabase().rawQuery(
+                "SELECT sel, empreinte FROM utilisateurs WHERE id = ?", id)) {
+            return c.moveToFirst()
+                    && MotDePasse.correspond(motDePasse, c.getBlob(0), c.getBlob(1));
+        }
     }
 
     public void changerMotDePasse(String motDePasse) {
-        byte[] sel = new byte[16];
-        new SecureRandom().nextBytes(sel);
-        preferences.edit()
-                .putString(SEL, Base64.encodeToString(sel, Base64.NO_WRAP))
-                .putString(EMPREINTE, Base64.encodeToString(
-                        calculerEmpreinte(motDePasse, sel), Base64.NO_WRAP))
-                .apply();
-    }
-
-    public boolean estDeconnecte() {
-        return preferences.getBoolean(DECONNECTE, false);
-    }
-
-    public void definirDeconnecte(boolean deconnecte) {
-        preferences.edit().putBoolean(DECONNECTE, deconnecte).apply();
-    }
-
-    private static byte[] calculerEmpreinte(String motDePasse, byte[] sel) {
-        try {
-            PBEKeySpec cle = new PBEKeySpec(motDePasse.toCharArray(), sel, 120_000, 160);
-            return SecretKeyFactory.getInstance("PBKDF2WithHmacSHA1")
-                    .generateSecret(cle).getEncoded();
-        } catch (GeneralSecurityException exception) {
-            throw new IllegalStateException(exception);
-        }
+        byte[] sel = MotDePasse.nouveauSel();
+        ContentValues valeurs = new ContentValues();
+        valeurs.put("sel", sel);
+        valeurs.put("empreinte", MotDePasse.empreinte(motDePasse, sel));
+        base.getWritableDatabase().update("utilisateurs", valeurs, "id = ?", id);
     }
 }
