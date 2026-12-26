@@ -150,7 +150,7 @@ public class ConnexionDeconnexionActivity extends AppCompatActivity {
         android.view.View lienOublie = findViewById(R.id.lienMotDePasseOublie);
         if (lienOublie != null) {
             lienOublie.setVisibility(inscription ? android.view.View.GONE : android.view.View.VISIBLE);
-        android.view.View ligneLiens = findViewById(R.id.ligneLiensAuth);
+        android.widget.LinearLayout ligneLiens = findViewById(R.id.ligneLiensAuth);
         if (ligneLiens != null) {
             ligneLiens.setGravity(inscription ? android.view.Gravity.START : android.view.Gravity.CENTER_VERTICAL);
         }
