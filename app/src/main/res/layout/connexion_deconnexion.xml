@@ -137,10 +137,19 @@
             android:minHeight="48dp"
             android:text="Se connecter" />
 
-        <LinearLayout
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/boutonInvite"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
+            android:minHeight="48dp"
+            android:text="Mode invité" />
+
+        <LinearLayout
+            android:id="@+id/ligneLiensAuth"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
@@ -159,24 +168,10 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:paddingVertical="6dp"
-                android:text="Pas de compte ? Créer un compte"
-                android:textColor="?attr/colorPrimary"
+                android:text="Pas de compte ? Inscrivez-vous"
+                android:textColor="?attr/colorError"
                 android:textSize="14sp" />
         </LinearLayout>
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:minHeight="24dp" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/boutonInvite"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:minHeight="48dp"
-            android:text="Continuer en mode invité" />
 
     </LinearLayout>
 </ScrollView>

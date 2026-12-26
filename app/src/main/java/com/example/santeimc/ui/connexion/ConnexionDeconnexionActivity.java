@@ -147,6 +147,22 @@ public class ConnexionDeconnexionActivity extends AppCompatActivity {
         findViewById(R.id.blocConfirmation).setVisibility(visibilite);
         ((TextView) findViewById(R.id.titreConnexion)).setText(
                 inscription ? R.string.compte_creer : R.string.compte_connexion);
+        android.view.View lienOublie = findViewById(R.id.lienMotDePasseOublie);
+        if (lienOublie != null) {
+            lienOublie.setVisibility(inscription ? android.view.View.GONE : android.view.View.VISIBLE);
+        android.view.View ligneLiens = findViewById(R.id.ligneLiensAuth);
+        if (ligneLiens != null) {
+            ligneLiens.setGravity(inscription ? android.view.Gravity.START : android.view.Gravity.CENTER_VERTICAL);
+        }
+        }
+        android.view.View btnInvite = findViewById(R.id.boutonInvite);
+        if (btnInvite != null) {
+            btnInvite.setVisibility(inscription ? android.view.View.GONE : android.view.View.VISIBLE);
+        }
+        android.widget.TextView changerMode = findViewById(R.id.boutonChangerMode);
+        if (changerMode != null) {
+            changerMode.setText(inscription ? "Déjà un compte ? Connectez-vous" : "Pas de compte ? Inscrivez-vous");
+        }
         ((Button) findViewById(R.id.boutonValider)).setText(
                 inscription ? R.string.compte_creer : R.string.compte_se_connecter);
         ((android.widget.TextView) findViewById(R.id.boutonChangerMode)).setText(
