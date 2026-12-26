@@ -13,6 +13,7 @@ import androidx.fragment.app.Fragment;
 import com.example.santeimc.R;
 import com.example.santeimc.core.validation.ImcInputValidator;
 import com.example.santeimc.core.validation.SaisieNaturelle;
+import com.example.santeimc.data.compte.Session;
 import com.example.santeimc.data.historique.HistoriqueStockage;
 import com.example.santeimc.data.historique.MesureImc;
 import com.example.santeimc.domain.age.BirthDateAgeCalculator;
@@ -135,7 +136,9 @@ public class FormulaireImcFragment extends Fragment {
                     profil
             );
 
-            new HistoriqueStockage(requireContext()).ajouter(MesureImc.depuis(resultat));
+            if (!new Session(requireContext()).estInvite()) {
+                new HistoriqueStockage(requireContext()).ajouter(MesureImc.depuis(resultat));
+            }
             afficherResultat(resultat);
 
         } catch (IllegalArgumentException exception) {
@@ -157,12 +160,14 @@ public class FormulaireImcFragment extends Fragment {
     private void afficherResultat(ImcResult resultat) {
         String alerte = AlerteMedicale.message(
                 resultat.getImc(), resultat.getAge().getTotalMonths());
-        NotificationAlerteHelper.publier(
-                requireContext(),
-                String.format(Locale.FRANCE, "%s : IMC %.1f",
-                        alerte.isEmpty() ? "Nouveau résultat" : "Alerte santé",
-                        resultat.getImc()),
-                alerte.isEmpty() ? "Votre IMC est dans la plage de référence." : alerte);
+        if (!new Session(requireContext()).estInvite()) {
+            NotificationAlerteHelper.publier(
+                    requireContext(),
+                    String.format(Locale.FRANCE, "%s : IMC %.1f",
+                            alerte.isEmpty() ? "Nouveau résultat" : "Alerte santé",
+                            resultat.getImc()),
+                    alerte.isEmpty() ? "Votre IMC est dans la plage de référence." : alerte);
+        }
         getParentFragmentManager().beginTransaction()
                 .replace(R.id.contenu, com.example.santeimc.ui.resultat.ResultatFragment.creer(
                         resultat.getDisplayedImc(), resultat.getInterpretation(), alerte))

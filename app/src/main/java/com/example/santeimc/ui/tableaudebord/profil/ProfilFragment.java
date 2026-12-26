@@ -5,7 +5,6 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.net.Uri;
 import android.os.Bundle;
-import android.util.Patterns;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.ImageView;
@@ -19,6 +18,7 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
 import com.example.santeimc.R;
+import com.example.santeimc.data.compte.Authentification;
 import com.example.santeimc.data.compte.MotDePasse;
 import com.example.santeimc.data.compte.Session;
 import com.example.santeimc.data.profil.ProfilStockage;
@@ -54,18 +54,22 @@ public class ProfilFragment extends Fragment {
         EditText nouveau = vue.findViewById(R.id.champNouveauMotDePasse);
         EditText confirmation = vue.findViewById(R.id.champConfirmationNouveau);
         imagePhoto = vue.findViewById(R.id.imagePhoto);
+        Authentification authentification = new Authentification();
+        // L'adresse identifie le compte ; un compte Google n'a pas de mot de passe ici
+        email.setEnabled(false);
+        if (!authentification.utiliseMotDePasse()) {
+            vue.findViewById(R.id.ligneMotDePasse).setVisibility(View.GONE);
+        }
 
         if (etat == null) {
             nom.setText(stockage.lire(ProfilStockage.NOM));
-            email.setText(stockage.lire(ProfilStockage.EMAIL));
             telephone.setText(stockage.lire(ProfilStockage.TELEPHONE));
         }
+        email.setText(stockage.lire(ProfilStockage.EMAIL));
         afficherPhoto();
 
-        TextView erreurEmail = vue.findViewById(R.id.erreurProfilEmail);
         TextView erreurAncien = vue.findViewById(R.id.erreurAncien);
         TextView erreurNouveau = vue.findViewById(R.id.erreurNouveau);
-        MessageErreur.surSaisie(email, () -> MessageErreur.afficher(erreurEmail, null));
         MessageErreur.surSaisie(ancien, () -> MessageErreur.afficher(erreurAncien, null));
         MessageErreur.surSaisie(nouveau, () -> {
             String saisie = nouveau.getText().toString();
@@ -92,12 +96,6 @@ public class ProfilFragment extends Fragment {
         vue.findViewById(R.id.boutonPhoto).setOnClickListener(b -> choixPhoto.launch("image/*"));
 
         vue.findViewById(R.id.boutonEnregistrer).setOnClickListener(b -> {
-            String adresse = email.getText().toString().trim();
-            if (!Patterns.EMAIL_ADDRESS.matcher(adresse).matches()) {
-                MessageErreur.afficher(erreurEmail, getString(R.string.profil_email_invalide));
-                return;
-            }
-
             String ancienSaisi = ancien.getText().toString();
             String motDePasse = nouveau.getText().toString();
             String confirmationSaisie = confirmation.getText().toString();
@@ -106,7 +104,7 @@ public class ProfilFragment extends Fragment {
                     || !confirmationSaisie.isEmpty();
 
             if (tenteChangementMdp) {
-                if (!stockage.verifierMotDePasse(ancienSaisi)) {
+                if (ancienSaisi.isEmpty()) {
                     blocMotDePasse.setVisibility(View.VISIBLE);
                     MessageErreur.afficher(erreurAncien, getString(R.string.profil_mot_de_passe_faux));
                     return;
@@ -125,22 +123,38 @@ public class ProfilFragment extends Fragment {
                 }
             }
 
-            if (!stockage.enregistrer(
+            stockage.enregistrer(
                     nom.getText().toString().trim(),
-                    adresse,
-                    telephone.getText().toString().trim())) {
-                MessageErreur.afficher(erreurEmail, getString(R.string.compte_email_pris));
+                    telephone.getText().toString().trim());
+            if (!tenteChangementMdp) {
+                informer(R.string.profil_enregistre);
                 return;
             }
-            // Le mot de passe n'est changé que si le reste du profil a été accepté.
-            if (!motDePasse.isEmpty()) {
-                stockage.changerMotDePasse(motDePasse);
-                ancien.setText("");
-                nouveau.setText("");
-                confirmation.setText("");
-                blocMotDePasse.setVisibility(View.GONE);
-            }
-            informer(R.string.profil_enregistre);
+
+            b.setEnabled(false);
+            authentification.changerMotDePasse(ancienSaisi, motDePasse, new Authentification.Retour() {
+                @Override
+                public void reussi(String adresse, String inutile) {
+                    if (getView() != vue) {
+                        return;
+                    }
+                    b.setEnabled(true);
+                    ancien.setText("");
+                    nouveau.setText("");
+                    confirmation.setText("");
+                    blocMotDePasse.setVisibility(View.GONE);
+                    informer(R.string.profil_mot_de_passe_modifie);
+                }
+
+                @Override
+                public void echec(int message) {
+                    if (getView() != vue) {
+                        return;
+                    }
+                    b.setEnabled(true);
+                    MessageErreur.afficher(erreurAncien, getString(message));
+                }
+            });
         });
     }
 

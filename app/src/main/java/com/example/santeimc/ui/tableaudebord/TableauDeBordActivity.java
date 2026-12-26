@@ -28,6 +28,7 @@ import androidx.fragment.app.FragmentManager;
 
 import com.example.santeimc.R;
 import com.example.santeimc.domain.conseils.NotificationAlerteHelper;
+import com.example.santeimc.data.compte.Authentification;
 import com.example.santeimc.data.compte.CompteDepot;
 import com.example.santeimc.data.compte.Session;
 import com.example.santeimc.data.notification.NotificationDepot;
@@ -59,7 +60,10 @@ public class TableauDeBordActivity extends AppCompatActivity {
         super.onCreate(etat);
 
         Session session = new Session(this);
-        if (!session.estConnecte() || !new CompteDepot(this).existe(session.utilisateurId())) {
+        boolean compteValide = session.estConnecte()
+                && new CompteDepot(this).existe(session.utilisateurId())
+                && new Authentification().estConnecte();
+        if (!session.estInvite() && !compteValide) {
             ouvrirDeconnexion();
             return;
         }
@@ -92,6 +96,14 @@ public class TableauDeBordActivity extends AppCompatActivity {
         // Le défilement s'arrête net sur « Déconnexion »
         menu.getChildAt(0).setOverScrollMode(View.OVER_SCROLL_NEVER);
         menu.setNavigationItemSelectedListener(this::choisirSection);
+        if (session.estInvite()) {
+            // L'invité n'a ni profil ni données enregistrées
+            for (int id : new int[]{R.id.menuProfil, R.id.menuDonnees,
+                    R.id.menuConseils, R.id.menuHistorique}) {
+                menu.getMenu().findItem(id).setVisible(false);
+            }
+            entete.getMenu().findItem(ID_CLOCHE).setVisible(false);
+        }
 
         // Le bouton retour ne fait pas quitter la session
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
@@ -188,6 +200,7 @@ public class TableauDeBordActivity extends AppCompatActivity {
 
         if (id == R.id.menuDeconnexion) {
             new Session(this).fermer();
+            new Authentification().deconnecter();
             ouvrirDeconnexion();
             return false;
         }

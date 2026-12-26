@@ -3,7 +3,6 @@ package com.example.santeimc.data.compte;
 import android.content.ContentValues;
 import android.content.Context;
 import android.database.Cursor;
-import android.database.sqlite.SQLiteDatabase;
 
 import com.example.santeimc.data.base.BaseDonnees;
 import com.example.santeimc.data.historique.HistoriqueStockage;
@@ -11,7 +10,7 @@ import com.example.santeimc.data.historique.HistoriqueStockage;
 import java.io.File;
 import java.util.Locale;
 
-/** Inscription et connexion. L'adresse e-mail sert d'identifiant. */
+/** Fiches des comptes sur le téléphone. L'adresse e-mail sert d'identifiant. */
 public final class CompteDepot {
 
     private final Context contexte;
@@ -26,36 +25,33 @@ public final class CompteDepot {
         return email.trim().toLowerCase(Locale.ROOT);
     }
 
-    /** Crée le compte et renvoie son identifiant, ou Session.AUCUN si l'e-mail est déjà pris. */
-    public long inscrire(String nom, String email, String motDePasse) {
-        boolean premierCompte = !existeUnCompte();
-        byte[] sel = MotDePasse.nouveauSel();
-        ContentValues valeurs = new ContentValues();
-        valeurs.put("nom", nom.trim());
-        valeurs.put("email", normaliserEmail(email));
-        valeurs.put("sel", sel);
-        valeurs.put("empreinte", MotDePasse.empreinte(motDePasse, sel));
+    /**
+     * Renvoie la fiche locale de la personne connectée, créée à sa première visite.
+     * L'adresse a déjà été confirmée par Firebase : elle retrouve donc son historique.
+     */
+    public long ouvrirLocal(String email, String nom) {
+        String adresse = normaliserEmail(email);
+        try (Cursor c = base.getReadableDatabase().rawQuery(
+                "SELECT id FROM utilisateurs WHERE email = ?", new String[]{adresse})) {
+            if (c.moveToFirst()) {
+                return c.getLong(0);
+            }
+        }
 
-        // insert() renvoie -1 quand la contrainte UNIQUE sur l'e-mail est violée.
+        boolean premierCompte = !existeUnCompte();
+        ContentValues valeurs = new ContentValues();
+        valeurs.put("nom", nom == null || nom.trim().isEmpty()
+                ? adresse.split("@")[0] : nom.trim());
+        valeurs.put("email", adresse);
+        // Colonnes de l'ancienne version : le mot de passe n'est plus gardé sur le téléphone
+        valeurs.put("sel", new byte[0]);
+        valeurs.put("empreinte", new byte[0]);
+
         long id = base.getWritableDatabase().insert("utilisateurs", null, valeurs);
         if (id != Session.AUCUN && premierCompte) {
             reprendreAnciennesDonnees(id);
         }
         return id;
-    }
-
-    /** Renvoie l'identifiant du compte, ou Session.AUCUN si les identifiants sont faux. */
-    public long connecter(String email, String motDePasse) {
-        SQLiteDatabase lecture = base.getReadableDatabase();
-        try (Cursor c = lecture.rawQuery(
-                "SELECT id, sel, empreinte FROM utilisateurs WHERE email = ?",
-                new String[]{normaliserEmail(email)})) {
-            if (c.moveToFirst()
-                    && MotDePasse.correspond(motDePasse, c.getBlob(1), c.getBlob(2))) {
-                return c.getLong(0);
-            }
-        }
-        return Session.AUCUN;
     }
 
     public boolean existeEmail(String email) {
