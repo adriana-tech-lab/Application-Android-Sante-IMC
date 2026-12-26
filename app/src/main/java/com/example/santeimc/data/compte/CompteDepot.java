@@ -58,6 +58,14 @@ public final class CompteDepot {
         return Session.AUCUN;
     }
 
+    public boolean existeEmail(String email) {
+        try (Cursor c = base.getReadableDatabase().rawQuery(
+                "SELECT 1 FROM utilisateurs WHERE email = ? LIMIT 1",
+                new String[]{normaliserEmail(email)})) {
+            return c.moveToFirst();
+        }
+    }
+
     public boolean existe(long id) {
         try (Cursor c = base.getReadableDatabase().rawQuery(
                 "SELECT 1 FROM utilisateurs WHERE id = ?",

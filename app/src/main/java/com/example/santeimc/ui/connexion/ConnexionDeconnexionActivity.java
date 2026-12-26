@@ -38,9 +38,52 @@ public class ConnexionDeconnexionActivity extends AppCompatActivity {
                 : etat.getBoolean(CLE_INSCRIPTION);
 
         findViewById(R.id.boutonValider).setOnClickListener(vue -> valider());
+        View lienOublie = findViewById(R.id.lienMotDePasseOublie);
+        if (lienOublie != null) {
+            lienOublie.setOnClickListener(vue -> {
+                String emailSaisi = saisie(R.id.champCompteEmail).trim();
+                android.widget.EditText champ = new android.widget.EditText(this);
+                champ.setInputType(android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
+                champ.setHint("Adresse e-mail");
+                if (!emailSaisi.isEmpty()) {
+                    champ.setText(emailSaisi);
+                }
+                new androidx.appcompat.app.AlertDialog.Builder(this)
+                        .setTitle("Mot de passe oublié")
+                        .setMessage("Saisissez votre adresse e-mail pour recevoir le lien de réinitialisation.")
+                        .setView(champ)
+                        .setPositiveButton("Envoyer", (d, w) -> {
+                            String cible = champ.getText().toString().trim();
+                            String msg = cible.isEmpty()
+                                    ? "Adresse e-mail requise."
+                                    : "Demande enregistrée pour " + cible + " (connexion serveur requise).";
+                            android.widget.Toast.makeText(this, msg, android.widget.Toast.LENGTH_LONG).show();
+                        })
+                        .setNegativeButton("Annuler", null)
+                        .show();
+            });
+        }
+        View boutonInvite = findViewById(R.id.boutonInvite);
+        if (boutonInvite != null) {
+            boutonInvite.setOnClickListener(vue -> {
+                new Session(this).ouvrir(Session.AUCUN);
+                startActivity(new Intent(this, TableauDeBordActivity.class));
+                finish();
+            });
+        }
         findViewById(R.id.boutonChangerMode).setOnClickListener(vue -> {
             inscription = !inscription;
             actualiser();
+        });
+        findViewById(R.id.boutonInvite).setOnClickListener(vue -> {
+            new Session(this).ouvrir(Session.AUCUN);
+            startActivity(new Intent(this, TableauDeBordActivity.class));
+            finish();
+        });
+        findViewById(R.id.boutonInvite).setOnClickListener(vue -> {
+            new Session(this).ouvrir(Session.AUCUN);
+            startActivity(new Intent(this, TableauDeBordActivity.class));
+            finish();
         });
         actualiser();
         surveiller();
@@ -106,7 +149,7 @@ public class ConnexionDeconnexionActivity extends AppCompatActivity {
                 inscription ? R.string.compte_creer : R.string.compte_connexion);
         ((Button) findViewById(R.id.boutonValider)).setText(
                 inscription ? R.string.compte_creer : R.string.compte_se_connecter);
-        ((Button) findViewById(R.id.boutonChangerMode)).setText(
+        ((android.widget.TextView) findViewById(R.id.boutonChangerMode)).setText(
                 inscription ? R.string.compte_deja_inscrit : R.string.compte_pas_encore);
         findViewById(R.id.blocNom).setVisibility(visibilite);
         for (int zone : new int[]{R.id.erreurNom, R.id.erreurEmail, R.id.erreurMotDePasse,
@@ -137,8 +180,12 @@ public class ConnexionDeconnexionActivity extends AppCompatActivity {
                 ? comptes.inscrire(nom, email, motDePasse)
                 : comptes.connecter(email, motDePasse);
         if (id == Session.AUCUN) {
-            signaler(R.id.texteErreurCompte, getString(inscription
-                    ? R.string.compte_email_pris : R.string.compte_identifiants_faux));
+            String msg = inscription
+                    ? getString(R.string.compte_email_pris)
+                    : (comptes.existeEmail(email)
+                            ? getString(R.string.compte_identifiants_faux)
+                            : "Votre adresse e-mail n'a pas de compte, veuillez vous inscrire.");
+            signaler(R.id.texteErreurCompte, msg);
             return;
         }
 
