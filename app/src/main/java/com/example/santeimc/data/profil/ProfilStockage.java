@@ -3,11 +3,8 @@ package com.example.santeimc.data.profil;
 import android.content.ContentValues;
 import android.content.Context;
 import android.database.Cursor;
-import android.database.sqlite.SQLiteDatabase;
 
 import com.example.santeimc.data.base.BaseDonnees;
-import com.example.santeimc.data.compte.CompteDepot;
-import com.example.santeimc.data.compte.MotDePasse;
 import com.example.santeimc.data.compte.Session;
 
 /** Profil de la personne connectée. */
@@ -33,29 +30,11 @@ public final class ProfilStockage {
         }
     }
 
-    /** Renvoie false si l'adresse e-mail appartient déjà à un autre compte. */
-    public boolean enregistrer(String nom, String email, String telephone) {
+    /** L'adresse e-mail est l'identifiant du compte : elle ne se modifie pas ici. */
+    public void enregistrer(String nom, String telephone) {
         ContentValues valeurs = new ContentValues();
         valeurs.put(NOM, nom);
-        valeurs.put(EMAIL, CompteDepot.normaliserEmail(email));
         valeurs.put(TELEPHONE, telephone);
-        return base.getWritableDatabase().updateWithOnConflict(
-                "utilisateurs", valeurs, "id = ?", id, SQLiteDatabase.CONFLICT_IGNORE) == 1;
-    }
-
-    public boolean verifierMotDePasse(String motDePasse) {
-        try (Cursor c = base.getReadableDatabase().rawQuery(
-                "SELECT sel, empreinte FROM utilisateurs WHERE id = ?", id)) {
-            return c.moveToFirst()
-                    && MotDePasse.correspond(motDePasse, c.getBlob(0), c.getBlob(1));
-        }
-    }
-
-    public void changerMotDePasse(String motDePasse) {
-        byte[] sel = MotDePasse.nouveauSel();
-        ContentValues valeurs = new ContentValues();
-        valeurs.put("sel", sel);
-        valeurs.put("empreinte", MotDePasse.empreinte(motDePasse, sel));
         base.getWritableDatabase().update("utilisateurs", valeurs, "id = ?", id);
     }
 }

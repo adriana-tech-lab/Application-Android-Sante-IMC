@@ -7,6 +7,8 @@ import android.content.SharedPreferences;
 public final class Session {
 
     public static final long AUCUN = -1;
+    /** Mode invité : calcul possible, rien n'est enregistré. */
+    public static final long INVITE = 0;
     private static final String CLE = "utilisateur_id";
 
     private final SharedPreferences preferences;
@@ -21,6 +23,10 @@ public final class Session {
 
     public boolean estConnecte() {
         return utilisateurId() != AUCUN;
+    }
+
+    public boolean estInvite() {
+        return utilisateurId() == INVITE;
     }
 
     public void ouvrir(long utilisateurId) {

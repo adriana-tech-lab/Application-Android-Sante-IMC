@@ -1,13 +1,6 @@
 package com.example.santeimc.data.compte;
 
-import java.security.GeneralSecurityException;
-import java.security.MessageDigest;
-import java.security.SecureRandom;
-
-import javax.crypto.SecretKeyFactory;
-import javax.crypto.spec.PBEKeySpec;
-
-/** Empreinte salée des mots de passe : ils ne sont jamais enregistrés en clair. */
+/** Règles d'un mot de passe acceptable. */
 public final class MotDePasse {
 
     public static final int LONGUEUR_MIN = 6;
@@ -34,25 +27,5 @@ public final class MotDePasse {
             manque.append(", un caractère spécial");
         }
         return manque.length() == 0 ? null : "Il manque : " + manque.substring(2) + ".";
-    }
-
-    public static byte[] nouveauSel() {
-        byte[] sel = new byte[16];
-        new SecureRandom().nextBytes(sel);
-        return sel;
-    }
-
-    public static byte[] empreinte(String motDePasse, byte[] sel) {
-        try {
-            PBEKeySpec cle = new PBEKeySpec(motDePasse.toCharArray(), sel, 120_000, 160);
-            return SecretKeyFactory.getInstance("PBKDF2WithHmacSHA1")
-                    .generateSecret(cle).getEncoded();
-        } catch (GeneralSecurityException exception) {
-            throw new IllegalStateException(exception);
-        }
-    }
-
-    public static boolean correspond(String motDePasse, byte[] sel, byte[] attendue) {
-        return MessageDigest.isEqual(attendue, empreinte(motDePasse, sel));
     }
 }

@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "985181535531",
+    "project_id": "santeimc",
+    "storage_bucket": "santeimc.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:985181535531:android:716d721305181b48abd96e",
+        "android_client_info": {
+          "package_name": "com.example.santeimc"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "985181535531-3g6fknlbdc0jv3fhife3ulc1g787u1o2.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.santeimc",
+            "certificate_hash": "adf48610e0a9134f48332e5cc97c62092a33ea68"
+          }
+        },
+        {
+          "client_id": "985181535531-k0nvbq3rukfno3cji6kfo8en20rdtl6v.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDt7CEywUnWyLS85hOvhutYVXoiaUthIiU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "985181535531-k0nvbq3rukfno3cji6kfo8en20rdtl6v.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
